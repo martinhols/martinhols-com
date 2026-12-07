@@ -22,7 +22,7 @@ const make = (lang) => {
   jsonld: [{
     '@context': 'https://schema.org', '@type': 'ContactPage', url: `${SITE.url}${path}`, name: X.name, inLanguage: lang,
     about: { '@id': `${SITE.url}/#business` },
-    mainEntity: { '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, email: SITE.email, telephone: SITE.phone, areaServed: ['Netherlands', 'Europe', 'Worldwide'] },
+    mainEntity: { '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, email: SITE.email, telephone: SITE.phone, address: SITE.schemaAddress, areaServed: ['Netherlands', 'Europe', 'Worldwide'] },
   }],
   body: `
   <header class="panel subhero" id="main">
