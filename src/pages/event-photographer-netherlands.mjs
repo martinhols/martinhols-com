@@ -25,7 +25,7 @@ export const page = landing({
     { eyebrow: 'Types of events', title: 'What I photograph', html: `
       <ul>
         <li><b>Festivals:</b> multiple stages, day and night, from the first act to the last pyro finale. I plan my position around the show cues, so fireworks, flames and confetti land in the frame at exactly the right moment.</li>
-        <li><b>Corporate events:</b> conferences, award shows and brand activations where the images have to fit the brand.</li>
+        <li><b>Corporate events:</b> <a href="/conference-photographer">conferences</a>, award shows and brand activations where the images have to fit the brand.</li>
         <li><b>Sport and shows:</b> from an F1 weekend to a stadium concert, where a single moment is everything.</li>
       </ul>` },
     { eyebrow: 'Delivery', title: 'Fast delivery', html: `

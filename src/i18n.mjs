@@ -17,6 +17,7 @@ export const NL_PATHS = {
   '/privacy': '/nl/privacy',
   '/terms': '/nl/voorwaarden',
   '/event-photographer-amsterdam': '/nl/eventfotograaf-amsterdam',
+  '/conference-photographer': '/nl/congresfotograaf',
   '/event-photographer-netherlands': '/nl/eventfotograaf',
 };
 const EN_PATHS = Object.fromEntries(Object.entries(NL_PATHS).map(([en, nl]) => [nl, en]));
