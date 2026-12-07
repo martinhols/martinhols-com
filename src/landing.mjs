@@ -33,7 +33,7 @@ export function landing(c) {
   return {
     path: c.path, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
     jsonld: [
-      { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, areaServed: c.areaServed, priceRange: c.priceRange },
+      { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, address: SITE.schemaAddress, areaServed: c.areaServed, priceRange: c.priceRange },
       { '@context': 'https://schema.org', '@type': 'Service', name: c.serviceName, serviceType: c.serviceType, provider: { '@id': `${SITE.url}/#business` }, areaServed: c.areaServed, url, ...((c.prices || []).length ? { offers: c.prices.map(([n, p]) => ({ '@type': 'Offer', name: `${c.serviceType}, ${n}`, price: String(p.replace(/[^\d]/g, '')), priceCurrency: 'EUR' })) } : {}) },
       ...(c.person ? [{ '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE.url}/#martin`, name: SITE.person, jobTitle: c.person.jobTitle, url: SITE.url + '/', email: SITE.email, telephone: SITE.phone, award: `${SITE.award} 2025`, knowsAbout: c.person.knowsAbout, areaServed: c.areaServed[c.areaServed.length - 1] }] : []),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
