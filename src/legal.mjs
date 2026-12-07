@@ -44,7 +44,7 @@ export function legalPage(key, enPath, title, description, lang = 'en') {
   const short = c.short.map((t, i) => `<li><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(t)}</span></li>`).join('');
   return {
     path, lang, title, description, noindex: true, ogImage: 'martin-hols-event-photographer.jpg',
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: c.title, url: SITE.url + path, inLanguage: lang, dateModified: '2026-10-26', isPartOf: { '@id': `${SITE.url}/#website` } }],
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: c.title, url: SITE.url + path, inLanguage: lang, dateModified: '2026-12-07', isPartOf: { '@id': `${SITE.url}/#website` } }],
     body: `
   <header class="panel subhero" id="main">
     ${header('', lang)}
