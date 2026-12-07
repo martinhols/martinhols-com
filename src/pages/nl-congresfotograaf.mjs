@@ -50,7 +50,6 @@ export const page = landing({
     ['Hoe snel krijg ik de foto’s?', 'Direct na het event krijg je de belangrijkste beelden. De rest van de set volgt binnen 1 à 2 dagen, afhankelijk van hoe snel je ze nodig hebt.'],
     ['Fotografeer je sprekers op een podium met lastig licht?', 'Ja. Congrespodia hebben vaak wisselend licht, schermen en een donkere zaal. Ik heb 2.132 events gefotografeerd, dus ik weet hoe ik de spreker scherp en het beeld schoon houd.'],
     ['Kun je een meerdaags congres fotograferen?', 'Ja. Stuur me het programma en ik offreer per dag. Een dag is tot 12 uur, langer is €125 per extra uur.'],
-    ['Kan er een tweede fotograaf bij?', 'Bij grotere congressen met meerdere zalen tegelijk kan ik een tweede fotograaf toevoegen. Geef het aan in je aanvraag, dan neem ik het mee in de offerte.'],
     ['Waar werk je?', 'Ik woon in Hilversum en werk in heel Nederland en in het buitenland. Reiskosten reken ik tegen €0,35 per kilometer vanaf Hilversum.'],
     ['Zijn de beeldrechten inbegrepen?', 'Ja. Alle beeldrechten zitten in de prijs, dus je kunt de foto’s gebruiken op social media, je website, in de pers en in campagnes.'],
     ['Hoe boek ik je?', 'Stuur me de datum, de locatie, het programma en de uren die je nodig hebt. Je krijgt een duidelijke offerte, meestal binnen één werkdag.'],

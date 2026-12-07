@@ -53,7 +53,6 @@ export const page = landing({
     ['How fast do I get the photos?', 'Right after the event you get the key images. The rest of the set follows within 1–2 days, depending on how soon you need it.'],
     ['Do you photograph speakers on stage with difficult lighting?', 'Yes. Conference stages often have changing light, screens and a dark room. I have photographed 2,132 events, so I know how to keep the speaker sharp and the image clean.'],
     ['Can you cover a multi-day conference?', 'Yes. Send me the programme and I quote per day. A day is up to 12 hours, longer is €125 for every extra hour.'],
-    ['Can a second photographer join?', 'For larger conferences with several rooms at the same time, I can add a second photographer. Mention it in your request and I include it in the quote.'],
     ['Where do you work?', 'I am based in Hilversum and work across the Netherlands and abroad. Travel is charged at €0.35 per kilometre from Hilversum.'],
     ['Are usage rights included?', 'Yes. All usage rights are included in the price, so you can use the photos on social media, your website, in press and in campaigns.'],
     ['How do I book you?', 'Send me the date, the location, the programme and the hours you need. You get a clear quote, usually within one working day.'],
