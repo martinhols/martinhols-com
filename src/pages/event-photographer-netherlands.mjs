@@ -5,7 +5,6 @@ export const page = landing({
   lang: 'en', key: 'nl-main', path: '/event-photographer-netherlands', crumb: 'Event photographer Netherlands',
   title: 'Event Photographer Netherlands | Martin Hols, 2,132 Events',
   description: 'Event photographer for festivals, conferences and corporate events in the Netherlands. 2,132 events, European Event Photography Award winner. Request a quote.',
-  alternates: [['nl-NL', '/nl/eventfotograaf'], ['en', '/event-photographer-netherlands'], ['x-default', '/event-photographer-netherlands']],
   cat: 'festivals', catName: 'Festivals', formType: '',
   hero: { file: 'tomorrowland-mainstage-fireworks.jpg', pos: '50% 50%', alt: 'Fireworks above the Tomorrowland mainstage' },
   eyebrow: 'The Netherlands', eyebrow2: 'Festivals, sport and corporate events',

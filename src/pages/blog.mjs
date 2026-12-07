@@ -1,6 +1,8 @@
 import { SITE } from '../site.mjs';
 import { dbPosts, textToHtml } from '../data.mjs';
 import { esc, img, header, contactSection, footer, ARROW, ARROW16 } from '../layout.mjs';
+import { tr, lk } from '../i18n.mjs';
+import { STATIC_POSTS_NL, AUTHOR_NL } from '../content/blog-nl.mjs';
 
 const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
 const AUTHOR = 'Martin Hols is an event photographer from the Netherlands. He has shot 2,132 events in more than ten years and won the European Event Photography Award.';
@@ -59,7 +61,7 @@ const STATIC_POSTS = [
     title: 'What does an event photographer cost?',
     desc: 'What an event photographer costs in the Netherlands: rates per event type, from €650 for a show to €1,350 for a corporate day, with editing, delivery and usage rights included.',
     teaser: 'Prices differ per type of event. Here are my real rates for corporate events, festivals, sport, and shows, and what is included.',
-    short: 'My rates start at €650 (excl. VAT) for a show or a 4-hour event, a festival or sport day is €850 and a full corporate day is €1,350. Editing, delivery within 24 hours and all usage rights are included.',
+    short: 'My rates start at €650 (excl. VAT) for a show or a 4-hour event, a festival or sport day is €850 and a full corporate day is €1,350. Editing, fast delivery and all usage rights are included.',
     file: 'portfolio/mysteryland-sunset-stone-hand-stage.jpg', pos: '50% 45%', alt: 'Mysteryland main stage at sunset, a giant stone hand holding the DJ booth, red smoke and light beams over the crowd', cap: 'Mysteryland 2025 · main stage at sunset',
     card: 'portfolio/mysteryland-stage-sunset-fireworks.jpg', cardAlt: 'Festival main stage at sunset with fireworks',
     toc: [['why', 'Why prices differ per event'], ['events', 'Corporate events'], ['festivals', 'Festivals and sport'], ['shows', 'Shows and music'], ['included', 'What is included'], ['overview', 'All prices at a glance']],
@@ -84,7 +86,7 @@ const STATIC_POSTS = [
         <figure class="af">${img('portfolio/guitarist-live-show-blue-light.jpg', 'Guitarist on stage in blue light during a live show', { style: 'object-position:50% 50%' })}<figcaption>Live show · one fixed price per show</figcaption></figure>
       </section>
       <section id="included"><h2>What is included.</h2>
-        <p>Every price includes editing, delivery of the final images within 24 hours and all usage rights, so you can use the images wherever you need them. VAT, travel costs (€0.35 per kilometre from Hilversum) and any other costs are charged on top.</p>
+        <p>Every price includes editing, delivery (the key images right after the event, the full set within 1–2 days) and all usage rights, so you can use the images wherever you need them. VAT, travel costs (€0.35 per kilometre from Hilversum) and any other costs are charged on top.</p>
         <p>The cheapest option is not always the best one. If you are still choosing, read my guide on how to <a href="/blog/how-to-brief-a-festival-photographer">brief a festival photographer</a>, and send me the date and the type of event for a fixed quote.</p>
       </section>
       <section id="overview"><h2>All prices at a glance.</h2>
@@ -98,10 +100,10 @@ const STATIC_POSTS = [
           <tr><td>Sport event, per day</td><td>€850</td></tr>
           <tr><td>Show or music performance, per show</td><td>€650</td></tr>
         </tbody></table>
-        <p>Every price includes editing, delivery within 24 hours and all usage rights. VAT, travel (€0.35 per kilometre from Hilversum) and any other costs are extra.</p>
+        <p>Every price includes editing, fast delivery and all usage rights. VAT, travel (€0.35 per kilometre from Hilversum) and any other costs are extra.</p>
       </section>
       <section id="checklist"><div class="cks"><p class="t-eyebrow acc">Checklist · send this for a fixed quote</p><ul class="ck">${['Type of event: corporate, festival, sport or show', 'Date, start and end time, and the location', 'Number of days, and whether you need more than one photographer', 'What the images are for: social, press, sponsors, campaign', 'When you need the first images and the final set', 'Whether VAT, travel and other costs are included in the quote'].map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul></div></section>`,
-    faq: [['How much does an event photographer cost in the Netherlands?', 'With Martin Hols, a show costs €650, a festival or sport day €850 and a corporate event starts at €650 for 4 hours, up to €1,350 for a full day. All prices exclude VAT and travel.'], ['Why do prices differ per type of event?', 'Because the work differs: a festival or sport day is long and unpredictable, a show is a single performance, and a conference is a fixed number of hours. Each type has its own tariff.'], ['What is included in the price?', 'Editing, delivery of the final images within 24 hours and all usage rights. VAT, travel (€0.35 per kilometre from Hilversum) and other costs are extra.']],
+    faq: [['How much does an event photographer cost in the Netherlands?', 'With Martin Hols, a show costs €650, a festival or sport day €850 and a corporate event starts at €650 for 4 hours, up to €1,350 for a full day. All prices exclude VAT and travel.'], ['Why do prices differ per type of event?', 'Because the work differs: a festival or sport day is long and unpredictable, a show is a single performance, and a conference is a fixed number of hours. Each type has its own tariff.'], ['What is included in the price?', 'Editing, delivery (the key images right after the event, the full set within 1–2 days) and all usage rights. VAT, travel (€0.35 per kilometre from Hilversum) and other costs are extra.']],
   },
   {
     slug: 'how-to-brief-a-festival-photographer', type: 'guide', tag: 'Guide',
@@ -160,95 +162,119 @@ const dbp = dbPosts.filter((d) => d.hero_url).map((d) => ({
   body: textToHtml(d.body || ''), faq: (d.faq || []).filter((f) => f.q && f.a).map((f) => [f.q, f.a]), date: d.published_at,
 }));
 const dbSlugs = new Set(dbp.map((p) => p.slug));
-const POSTS = [...dbp, ...STATIC_POSTS.filter((p) => !dbSlugs.has(p.slug))];
+// Engels: artikelen uit de database plus de vaste gidsen. Nederlands: de vertaalde gidsen (artikelen uit de database zijn alleen Engels).
+const POSTS_BY = {
+  en: [...dbp, ...STATIC_POSTS.filter((p) => !dbSlugs.has(p.slug))].map((p) => ({ ...p, path: `/blog/${p.slug}` })),
+  nl: STATIC_POSTS_NL.map((p) => ({ ...p, path: `/nl/blog/${p.slug}` })),
+};
 const words = (p) => p.body.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 const mins = (p) => Math.max(2, Math.round(words(p) / 200));
-const url = (p) => `/blog/${p.slug}`;
-const count = (k) => (k === 'all' ? POSTS.length : POSTS.filter((p) => p.type === k).length);
-
-const card = (p) => `<a class="bc" data-c="${p.type}" href="${url(p)}"><span class="im">${img(p.card, p.cardAlt, { thumb: true })}<span class="tg">${p.tag}</span></span><span class="tx"><span><span class="nm">${esc(p.title)}</span><span class="dt">${mins(p)} min read</span></span><span class="rb">${ARROW}</span></span></a>`;
+const url = (p) => p.path;
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE.url + u })) });
 
-const list = {
-  path: '/blog',
-  title: 'Blog: guides and stories from behind the lens | Martin Hols',
-  description: 'Guides for event organisers and stories from behind the lens at the biggest stages, by event photographer Martin Hols.',
-  ogImage: 'portfolio/mysteryland-sunset-stone-hand-stage.jpg',
-  jsonld: [
-    { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE.url}/blog#blog`, url: `${SITE.url}/blog`, name: 'Notes from the pit', inLanguage: 'en', author: { '@id': `${SITE.url}/#martin` }, blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title.replace(/\.$/, ''), url: SITE.url + url(p) })) },
-    crumbs([['Home', '/'], ['Blog', '/blog']]),
-  ],
-  body: `
+const TX = {
+  en: {
+    title: 'Blog: guides and stories from behind the lens | Martin Hols', desc: 'Guides for event organisers and stories from behind the lens at the biggest stages, by event photographer Martin Hols.',
+    name: 'Notes from the pit', h1: 'Notes from the pit.', sub: 'Guides for event organisers and stories from behind the lens at the biggest stages.',
+    featured: 'Featured', readGuide: 'Read the guide', all: 'All articles', filter: 'Filter articles', pills: [['all', 'All'], ['guide', 'Guides'], ['story', 'Stories']],
+    inShort: 'In short', shortAnswer: 'Short answer', role: 'Event photographer', inGuide: 'In this guide', planning: 'Planning an event?', ctaStory: 'Tell me what you’re planning.', ctaGuide: 'Send me your callsheet and I’ll take it from there.',
+    aboutAuthor: 'About the author', moreMartin: 'More about Martin', keep: 'Keep reading', author: AUTHOR,
+  },
+  nl: {
+    title: 'Blog: gidsen over eventfotografie | Martin Hols', desc: 'Praktische gidsen voor eventorganisatoren en verhalen van achter de lens op de grootste podia, door eventfotograaf Martin Hols.',
+    name: 'Notities uit de fotopit', h1: 'Notities uit de fotopit.', sub: 'Gidsen voor eventorganisatoren en verhalen van achter de lens op de grootste podia.',
+    featured: 'Uitgelicht', readGuide: 'Lees de gids', all: 'Alle artikelen', filter: 'Filter artikelen', pills: [['all', 'Alles'], ['guide', 'Gidsen'], ['story', 'Verhalen']],
+    inShort: 'Kort gezegd', shortAnswer: 'Kort antwoord', role: 'Eventfotograaf', inGuide: 'In deze gids', planning: 'Een event gepland?', ctaStory: 'Vertel me wat je van plan bent.', ctaGuide: 'Stuur me je callsheet, dan neem ik het vanaf daar over.',
+    aboutAuthor: 'Over de auteur', moreMartin: 'Meer over Martin', keep: 'Lees verder', author: AUTHOR_NL,
+  },
+};
+
+const listPage = (lang) => {
+  const X = TX[lang], t = tr(lang), L = (h) => lk(lang, h), POSTS = POSTS_BY[lang], path = L('/blog');
+  const count = (k) => (k === 'all' ? POSTS.length : POSTS.filter((p) => p.type === k).length);
+  const card = (p) => `<a class="bc" data-c="${p.type}" href="${url(p)}"><span class="im">${img(p.card, p.cardAlt, { thumb: true })}<span class="tg">${p.tag}</span></span><span class="tx"><span><span class="nm">${esc(p.title)}</span><span class="dt">${t.minRead(mins(p))}</span></span><span class="rb">${ARROW}</span></span></a>`;
+  return {
+    path, lang,
+    title: X.title,
+    description: X.desc,
+    ogImage: 'portfolio/mysteryland-sunset-stone-hand-stage.jpg',
+    jsonld: [
+      { '@context': 'https://schema.org', '@type': 'Blog', '@id': `${SITE.url}${path}#blog`, url: `${SITE.url}${path}`, name: X.name, inLanguage: lang, author: { '@id': `${SITE.url}/#martin` }, blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title.replace(/\.$/, ''), url: SITE.url + url(p) })) },
+      crumbs([['Home', L('/')], ['Blog', path]]),
+    ],
+    body: `
   <header class="panel subhero" id="main">
-    ${header('/blog')}
-    <div><p class="t-eyebrow acc">Blog</p><h1>Notes from the pit.</h1></div>
-    <p class="sub">Guides for event organisers and stories from behind the lens at the biggest stages.</p>
+    ${header('/blog', lang)}
+    <div><p class="t-eyebrow acc">Blog</p><h1>${X.h1}</h1></div>
+    <p class="sub">${X.sub}</p>
   </header>
 
   <a class="panel ftr" href="${url(POSTS[0])}">
-    <span class="fi">${img(POSTS[0].file, POSTS[0].alt, { style: 'object-position:50% 45%' })}<span class="fb"><i>${ARROW16.replace('M7 17L17 7M8 7h9v9', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z')}</i>Featured</span></span>
-    <span class="fx2"><span><span class="meta"><span class="t-eyebrow acc">${POSTS[0].tag}</span><i></i><span class="t-eyebrow dim">${mins(POSTS[0])} min read</span></span><h2>${esc(POSTS[0].title)}</h2><p>${POSTS[0].teaser}</p></span><span class="btn btn-p">Read the guide <span class="ic">${ARROW16}</span></span></span>
+    <span class="fi">${img(POSTS[0].file, POSTS[0].alt, { style: 'object-position:50% 45%' })}<span class="fb"><i>${ARROW16.replace('M7 17L17 7M8 7h9v9', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z')}</i>${X.featured}</span></span>
+    <span class="fx2"><span><span class="meta"><span class="t-eyebrow acc">${POSTS[0].tag}</span><i></i><span class="t-eyebrow dim">${t.minRead(mins(POSTS[0]))}</span></span><h2>${esc(POSTS[0].title)}</h2><p>${POSTS[0].teaser}</p></span><span class="btn btn-p">${X.readGuide} <span class="ic">${ARROW16}</span></span></span>
   </a>
 
   <section class="cream lst blst" data-theme="cream" aria-labelledby="all-h">
-    <div class="lh"><h2 class="t-h3" id="all-h">All articles</h2>
-      <div class="fpr" role="radiogroup" aria-label="Filter articles">${[['all', 'All'], ['guide', 'Guides'], ['story', 'Stories']].map(([k, l], i) => `<input type="radio" name="b" id="b-${k}"${i ? '' : ' checked'}><label for="b-${k}">${l}<i>${count(k)}</i></label>`).join('')}</div>
+    <div class="lh"><h2 class="t-h3" id="all-h">${X.all}</h2>
+      <div class="fpr" role="radiogroup" aria-label="${X.filter}">${X.pills.map(([k, l], i) => `<input type="radio" name="b" id="b-${k}"${i ? '' : ' checked'}><label for="b-${k}">${l}<i>${count(k)}</i></label>`).join('')}</div>
     </div>
     <div class="bgr">${POSTS.map(card).join('')}</div>
   </section>
 
-  ${contactSection('tomorrowland-stage-night.jpg')}
-  ${footer()}`,
+  ${contactSection('tomorrowland-stage-night.jpg', lang)}
+  ${footer(lang)}`,
+  };
 };
 
-const post = (p) => {
+const post = (p, lang) => {
+  const X = TX[lang], t = tr(lang), L = (h) => lk(lang, h), POSTS = POSTS_BY[lang];
   const more = POSTS.filter((o) => o !== p);
   return {
-    path: url(p),
-    title: `${p.title.replace(/\.$/, '')} | Martin Hols`,
+    path: url(p), lang,
+    title: p.seoTitle || `${p.title.replace(/\.$/, '')} | Martin Hols`,
     description: p.desc,
     ogImage: p.file,
     jsonld: [
-      { '@context': 'https://schema.org', '@type': 'Article', '@id': `${SITE.url}${url(p)}#article`, headline: p.title.replace(/\.$/, ''), description: p.desc, url: SITE.url + url(p), inLanguage: 'en', image: `${SITE.url}/img/${p.file}`, wordCount: words(p), ...(p.date ? { datePublished: p.date } : {}), author: { '@id': `${SITE.url}/#martin` }, publisher: { '@id': `${SITE.url}/#martin` }, isPartOf: { '@id': `${SITE.url}/blog#blog` }, mainEntityOfPage: SITE.url + url(p) },
+      { '@context': 'https://schema.org', '@type': 'Article', '@id': `${SITE.url}${url(p)}#article`, headline: p.title.replace(/\.$/, ''), description: p.desc, url: SITE.url + url(p), inLanguage: lang, image: /^https?:/.test(p.file) ? p.file : `${SITE.url}/img/${p.file}`, wordCount: words(p), ...(p.date ? { datePublished: p.date } : {}), author: { '@id': `${SITE.url}/#martin` }, publisher: { '@id': `${SITE.url}/#martin` }, isPartOf: { '@id': `${SITE.url}${L('/blog')}#blog` }, mainEntityOfPage: SITE.url + url(p) },
       ...(p.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
-      crumbs([['Home', '/'], ['Blog', '/blog'], [p.title.replace(/\.$/, ''), url(p)]]),
+      crumbs([['Home', L('/')], ['Blog', L('/blog')], [p.title.replace(/\.$/, ''), url(p)]]),
     ],
     body: `
   <header class="panel ahero" id="main">
-    ${header('/blog')}
+    ${header('/blog', lang)}
     <div class="ah-l">
       <div>
-        <div class="eyebrows"><a class="t-eyebrow acc" href="/blog">Blog</a><i class="sl">/</i><p class="t-eyebrow acc">${p.tag}</p><i></i><p class="t-eyebrow dim">${mins(p)} min read</p></div>
+        <div class="eyebrows"><a class="t-eyebrow acc" href="${L('/blog')}">Blog</a><i class="sl">/</i><p class="t-eyebrow acc">${p.tag}</p><i></i><p class="t-eyebrow dim">${t.minRead(mins(p))}</p></div>
         <h1>${esc(p.title)}</h1>
-        <div class="ans"><p class="t-eyebrow acc">${p.type === 'story' ? 'In short' : 'Short answer'}</p><p>${p.short}</p></div>
+        <div class="ans"><p class="t-eyebrow acc">${p.type === 'story' ? X.inShort : X.shortAnswer}</p><p>${p.short}</p></div>
       </div>
-      <div class="au">${img('martin-hols-avatar.jpg', 'Martin Hols')}<div><p class="nm">Martin Hols</p><p class="t-caption dim">Event photographer · ${esc(SITE.award)}</p></div></div>
+      <div class="au">${img('martin-hols-avatar.jpg', 'Martin Hols')}<div><p class="nm">Martin Hols</p><p class="t-caption dim">${X.role} · ${esc(SITE.award)}</p></div></div>
     </div>
     <figure class="ah-r">${img(p.file, p.alt, { priority: true, style: `object-position:${p.pos}` })}<figcaption>${p.cap}</figcaption></figure>
   </header>
 
   <section class="cream art-w" data-theme="cream">
     <aside class="art-s">
-      ${p.toc ? `<div><p class="t-eyebrow dim">In this guide</p><nav class="toc" aria-label="In this guide">${p.toc.map(([id, l], i) => `<a href="#${id}"><span>0${i + 1}</span>${l}</a>`).join('')}</nav></div>` : ''}
+      ${p.toc ? `<div><p class="t-eyebrow dim">${X.inGuide}</p><nav class="toc" aria-label="${X.inGuide}">${p.toc.map(([id, l], i) => `<a href="#${id}"><span>0${i + 1}</span>${l}</a>`).join('')}</nav></div>` : ''}
       ${p.facts ? `<dl class="pf">${p.facts.map(([k, v]) => `<div><dt class="t-eyebrow dim">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      <div class="cta" data-theme="dark"><p class="t-eyebrow acc">Planning an event?</p><p class="h">${p.type === 'story' ? 'Tell me what you’re planning.' : 'Send me your callsheet and I’ll take it from there.'}</p><a class="btn btn-p" href="/contact#quote-form">Request a quote <span class="ic">${ARROW16}</span></a></div>
+      <div class="cta" data-theme="dark"><p class="t-eyebrow acc">${X.planning}</p><p class="h">${p.type === 'story' ? X.ctaStory : X.ctaGuide}</p><a class="btn btn-p" href="${L('/contact#quote-form')}">${t.quote} <span class="ic">${ARROW16}</span></a></div>
     </aside>
     <article class="art">${p.body}</article>
   </section>
 
   <section class="cream aut" data-theme="cream">
-    <div class="ai">${img('martin-hols-avatar.jpg', 'Martin Hols')}<div><p class="t-eyebrow dim">About the author</p><p class="nm">Martin Hols</p><p class="bio">${AUTHOR}</p></div></div>
-    <a class="btn btn-o" href="/about" style="color:var(--ink);border-color:var(--line-strong)">More about Martin <span class="ic">${ARROW16}</span></a>
+    <div class="ai">${img('martin-hols-avatar.jpg', 'Martin Hols')}<div><p class="t-eyebrow dim">${X.aboutAuthor}</p><p class="nm">Martin Hols</p><p class="bio">${X.author}</p></div></div>
+    <a class="btn btn-o" href="${L('/about')}" style="color:var(--ink);border-color:var(--line-strong)">${X.moreMartin} <span class="ic">${ARROW16}</span></a>
   </section>
 
   <section class="panel keep" data-theme="dark">
-    <div class="hh"><p class="t-eyebrow acc">Keep reading</p><a class="btn btn-o" href="/blog">All articles</a></div>
-    ${more.map((o) => `<a class="cr" href="${url(o)}"><span><span class="t-eyebrow dim" style="display:block">${o.tag} · ${mins(o)} min read</span><span class="t-h4" style="display:block;margin-top:6px">${esc(o.title.replace(/\.$/, ''))}</span></span><span class="rb">${ARROW}</span></a>`).join('')}
+    <div class="hh"><p class="t-eyebrow acc">${X.keep}</p><a class="btn btn-o" href="${L('/blog')}">${X.all}</a></div>
+    ${more.map((o) => `<a class="cr" href="${url(o)}"><span><span class="t-eyebrow dim" style="display:block">${o.tag} · ${t.minRead(mins(o))}</span><span class="t-h4" style="display:block;margin-top:6px">${esc(o.title.replace(/\.$/, ''))}</span></span><span class="rb">${ARROW}</span></a>`).join('')}
   </section>
 
-  ${contactSection('tomorrowland-stage-night.jpg')}
-  ${footer()}`,
+  ${contactSection('tomorrowland-stage-night.jpg', lang)}
+  ${footer(lang)}`,
   };
 };
 
-export const pages = [list, ...POSTS.map(post)];
+export const pages = ['en', 'nl'].flatMap((lang) => [listPage(lang), ...POSTS_BY[lang].map((p) => post(p, lang))]);

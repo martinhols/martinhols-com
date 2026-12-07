@@ -2,10 +2,10 @@
 // Volgorde: hero, klanten, portfolio van één categorie, FAQ, over mij, prijstabel, laatste projecten, offerteformulier.
 import { SITE } from './site.mjs';
 import { esc, img, header, footer, turnstile, ARROW, ARROW16, ICONS } from './layout.mjs';
-import { tile, lightbox, projSec, catGallery } from './pages/portfolio.mjs';
+import { tileFor, lightboxFor, catGallery } from './pages/portfolio.mjs';
 import { PROJECTS, CATS } from './pages/projects.mjs';
 import { photosById } from './data.mjs';
-import { tr } from './i18n.mjs';
+import { tr, lk } from './i18n.mjs';
 
 const LOGOS = [
   ['logo-albert-heijn.png', 'Albert Heijn', 'width:159px;height:64px'],
@@ -17,27 +17,27 @@ const LOGOS = [
 const TYPES = [['fest', 'Festivals', 'festivals'], ['corp', 'Corporate', 'corporate'], ['sport', 'Sport', 'sport'], ['music', 'Shows / Music', 'shows-music']];
 
 export function landing(c) {
-  const t = tr(c.lang), L = t.lp;
+  const t = tr(c.lang), L = t.lp, H = (h) => lk(c.lang, h);
   const url = SITE.url + c.path;
   const formType = c.formType !== undefined ? c.formType : c.catName;
   const list = catGallery(c.cat, c.galleryMax || 12);
   // Hero-slider: bij voorkeur de vaste lijst `heroPhotoIds` (minstens 2 gevonden), anders de eerste 6 van de categorie.
   const picked = photosById(c.heroPhotoIds);
-  const slides = (picked.length >= 2 ? picked : list.length >= 2 ? list.slice(0, 6) : [{ file: c.hero.file, alt: c.hero.alt, pos: c.hero.pos || '50% 50%', name: c.catName }]).map((p) => ({ file: p.file, alt: p.alt, pos: p.pos, name: p.name }));
+  const slides = (picked.length >= 2 ? picked : list.length >= 2 ? list.slice(0, 6) : [{ file: c.hero.file, alt: c.hero.alt, pos: c.hero.pos || '50% 50%', name: c.catName }]).map((p) => ({ file: p.file, alt: (c.lang === 'nl' && (p.altNl || p.alt_nl)) || p.alt, pos: p.pos, name: t.generic[p.name] || p.name }));
   // Geen projecten in deze categorie? Toon dan de laatste projecten in het algemeen.
   const latest = () => { const LP = [...PROJECTS].sort((a, b) => String((b.db && (b.db.event_date || b.db.created_at)) || '').localeCompare(String((a.db && (a.db.event_date || a.db.created_at)) || ''))).slice(0, 3); return LP.length ? `
   <section class="panel projects" aria-labelledby="projects-h">
-    <div class="hd"><div><p class="t-eyebrow acc">${L.projects}</p><h2 id="projects-h">${L.latest}</h2></div><a class="btn btn-p" href="/projects">${L.allProjects} <span class="ic">${ARROW16}</span></a></div>
-    <div class="pgrid">${LP.map((p) => `<a class="pc" href="${p.href}">${img(p.file, p.alt, { style: `object-position:${p.pos}` })}<p class="t-eyebrow acc k">${t.cats[p.cat] || CATS[p.cat]}</p><p class="tt">${esc(p.title)}</p></a>`).join('')}</div>
+    <div class="hd"><div><p class="t-eyebrow acc">${L.projects}</p><h2 id="projects-h">${L.latest}</h2></div><a class="btn btn-p" href="${H('/projects')}">${L.allProjects} <span class="ic">${ARROW16}</span></a></div>
+    <div class="pgrid">${LP.map((p) => `<a class="pc" href="${H(p.href)}">${img(p.file, (c.lang === 'nl' && p.altNl) || p.alt, { style: `object-position:${p.pos}` })}<p class="t-eyebrow acc k">${t.cats[p.cat] || CATS[p.cat]}</p><p class="tt">${esc(p.title)}</p></a>`).join('')}</div>
   </section>` : ''; };
   return {
-    path: c.path, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang, alternates: c.alternates,
+    path: c.path, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, areaServed: c.areaServed, priceRange: c.priceRange },
       { '@context': 'https://schema.org', '@type': 'Service', name: c.serviceName, serviceType: c.serviceType, provider: { '@id': `${SITE.url}/#business` }, areaServed: c.areaServed, url, ...((c.prices || []).length ? { offers: c.prices.map(([n, p]) => ({ '@type': 'Offer', name: `${c.serviceType}, ${n}`, price: String(p.replace(/[^\d]/g, '')), priceCurrency: 'EUR' })) } : {}) },
       ...(c.person ? [{ '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE.url}/#martin`, name: SITE.person, jobTitle: c.person.jobTitle, url: SITE.url + '/', email: SITE.email, telephone: SITE.phone, award: `${SITE.award} 2025`, knowsAbout: c.person.knowsAbout, areaServed: c.areaServed[c.areaServed.length - 1] }] : []),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: c.crumb, item: url }] },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + (c.lang === 'nl' ? '/nl' : '/') }, { '@type': 'ListItem', position: 2, name: c.crumb, item: url }] },
     ],
     body: `
   <header class="panel hero lp2" id="main">
@@ -54,9 +54,9 @@ export function landing(c) {
         <div class="track">
           ${slides.map((p, i) => `<div class="slide${i === 0 ? ' on' : ''}" data-name="${esc(p.name)}" role="group" aria-roledescription="slide" aria-label="${i + 1} ${L.of} ${slides.length}">${img(p.file, p.alt, { style: `object-position:${p.pos}`, priority: i === 0, sizes: '(min-width:1100px) 72vw, 100vw' })}</div>`).join('')}
         </div>
-        <a class="s-cap glass" href="/portfolio/${c.cat}" data-cap>${esc(slides[0].name)}</a>
+        <a class="s-cap glass" href="${H('/portfolio/' + c.cat)}" data-cap>${esc(slides[0].name)}</a>
         <div class="s-count glass" aria-hidden="true"><span data-num>01</span><span class="bar"><i></i></span><span class="of">${String(slides.length).padStart(2, '0')}</span></div>
-        <a class="rb s-go" href="/portfolio/${c.cat}" aria-label="${c.viewLabel || `View ${c.catName.toLowerCase()} photos`}">${ARROW}</a>
+        <a class="rb s-go" href="${H('/portfolio/' + c.cat)}" aria-label="${c.viewLabel || `View ${c.catName.toLowerCase()} photos`}">${ARROW}</a>
       </div>
     </div>
 
@@ -81,11 +81,11 @@ export function landing(c) {
   <section class="panel gal" id="gallery" aria-labelledby="gal-h">
     <div class="gh">
       <div><p class="t-eyebrow acc">${c.galleryEyebrow}</p><h2 id="gal-h">${c.galleryTitle}</h2></div>
-      <a class="btn btn-l" href="/portfolio/${c.cat}">${c.allFramesLabel || `All ${c.catName.toLowerCase()} frames`} <span class="ic">${ARROW16}</span></a>
+      <a class="btn btn-l" href="${H('/portfolio/' + c.cat)}">${c.allFramesLabel || `All ${c.catName.toLowerCase()} frames`} <span class="ic">${ARROW16}</span></a>
     </div>
-    <div class="grid" data-gallery>${list.map(tile).join('')}</div>
+    <div class="grid" data-gallery>${list.map(tileFor(c.lang)).join('')}</div>
   </section>
-  ${lightbox}
+  ${lightboxFor(c.lang)}
   ${(c.sections || []).length ? `<section class="cream lp-prose" data-theme="cream" aria-label="${esc(c.sectionsLabel || c.h1)}"><div class="pg">${c.sections.map((x) => `<div><p class="t-eyebrow acc">${x.eyebrow}</p><h2>${x.title}</h2>${x.html}</div>`).join('')}</div></section>` : ''}
 
   <section class="cream faqs" data-theme="cream" aria-labelledby="faq-h">
@@ -112,7 +112,7 @@ export function landing(c) {
         <div><p class="stat">${t.events}</p><p class="l">${L.eventsShot}</p></div>
         <div><p class="stat">${SITE.years}</p><p class="l">${L.yearsField}</p></div>
       </div>
-      <a class="btn btn-p" href="/about">${L.meet} <span class="ic">${ARROW16}</span></a>
+      <a class="btn btn-p" href="${H('/about')}">${L.meet} <span class="ic">${ARROW16}</span></a>
     </div>
   </section>
 

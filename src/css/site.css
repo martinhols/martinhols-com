@@ -31,6 +31,12 @@ img{max-width:100%}
 .notch .rb.acc-b{background:var(--accent);color:var(--on-accent)}
 .nt-desk{display:flex;align-items:center;gap:12px}
 .nt-mob{display:none;align-items:center;gap:8px}
+/* taalknop: code van de andere taal (NL/EN) in een rond knopje, naast mail/telefoon */
+.rb.lang{font:600 14px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+/* mobiel: kleiner rondje, en alleen als de naam naast het logo nog past (vanaf 430 px). Smaller: taalkeuze staat in het menu en de footer. */
+@media (max-width:1099px){.nt-mob .rb.lang{width:34px;height:34px;font-size:12px}}
+@media (max-width:429px){.nt-mob .rb.lang{display:none}}
+.mmenu .bot a.mlang b{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border-radius:50%;background:var(--on-page);color:var(--page);font:600 12px/1 var(--font-display);letter-spacing:.06em;vertical-align:middle}
 
 /* hero (home) */
 .hero{padding:116px 40px 40px;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,22vw,560px);gap:42px;min-height:max(852px,calc(100svh - 48px))}

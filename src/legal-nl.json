@@ -1,0 +1,155 @@
+{
+  "PRIVACY": {
+    "file": "Privacy",
+    "title": "Privacyverklaring",
+    "eyebrow": "Juridisch",
+    "sub": "Hoe ik met je persoonsgegevens omga, in gewone taal.",
+    "short": [
+      "Ik verzamel alleen wat ik nodig heb om je te antwoorden en het werk te doen.",
+      "Ik verkoop je gegevens nooit en gebruik ze niet voor advertenties.",
+      "Mensen op mijn eventfoto’s kunnen me vragen een foto te verwijderen, en dat doe ik.",
+      "Je kunt altijd vragen om je gegevens in te zien, te corrigeren of te verwijderen."
+    ],
+    "sections": [
+      ["Wie ik ben", [
+        "MartinHols.com wordt gerund door Martin Hols, als onderdeel van The Arrows, een bedrijf in eventfotografie in Nederland. Ik ben de verwerkingsverantwoordelijke voor de persoonsgegevens in deze verklaring.",
+        ["list", ["KVK: [KVK-nummer]", "Btw: [btw-nummer]", "Adres: [Bedrijfsadres]", "E-mail: martin@thearrows.nl · Telefoon: +31 6 4114 84 79"]]
+      ]],
+      ["Wat ik verzamel, en waarom", [
+        "Ik houd deze lijst bewust kort. Hier staat alles wat ik verzamel, waarom en hoe lang.",
+        ["table", [
+          ["Offerteaanvraag", "Naam, e-mailadres, datum van het event, locatie, type event, je bericht", "Om je te antwoorden en een offerte te maken", "Tot 2 jaar na het laatste contact"],
+          ["E-mail, telefoon en berichten", "Je contactgegevens en wat je me vertelt", "Om te reageren en de klus samen te plannen", "Tot 2 jaar na het laatste contact"],
+          ["Afspraken en facturen", "Bedrijfs- en contactnamen, factuurgegevens", "Om de klus uit te voeren, te factureren en mijn administratie bij te houden", "7 jaar, zoals de Nederlandse belastingwet vereist"],
+          ["Bezoekersstatistieken (Google Analytics 4)", "Bekeken pagina’s, type apparaat, browser, globale locatie en hoe je op de site kwam. Alleen nadat je cookies accepteert", "Om te zien welke pagina’s nuttig zijn en de site te verbeteren", "Tot 14 maanden in Google Analytics"],
+          ["Eventfoto’s", "Beelden van bezoekers, artiesten en crew", "Om de klus op te leveren en mijn werk te laten zien", "Zoals afgesproken met de opdrachtgever; portfolio tot verwijdering"]
+        ]]
+      ]],
+      ["Foto’s van mensen op events", [
+        "Het meeste werk doe ik op festivals, shows, sportevenementen en zakelijke events, waar veel mensen worden gefotografeerd. De organisator laat bezoekers weten dat er gefotografeerd wordt, meestal via borden of de toegangsvoorwaarden, en ik werk volgens de briefing van de organisator.",
+        "Ik fotografeer vooral sfeer, publiek en optredens, en minder individuele mensen. Herken je jezelf op een foto op deze site en sta je er liever niet op, mail me dan. Ik haal de foto binnen 5 werkdagen weg.",
+        "Ik verkoop geen foto’s van herkenbare personen aan derden."
+      ]],
+      ["De grondslag", [
+        "Volgens de AVG heb ik een reden nodig om je gegevens te gebruiken. Dit zijn de mijne:",
+        ["list", [
+          "Om stappen te zetten waar je om vraagt vóór een overeenkomst, en om die overeenkomst uit te voeren.",
+          "Om aan wettelijke plichten te voldoen, zoals regels voor belasting en boekhouding.",
+          "Mijn gerechtvaardigd belang bij het runnen van een website, het laten zien van mijn werk en het beveiligen daarvan, altijd afgewogen tegen jouw privacy.",
+          "Je toestemming, in het zeldzame geval dat ik daarom vraag. Je kunt die altijd intrekken."
+        ]]
+      ]],
+      ["Met wie ik het deel", [
+        "Alleen waar dat nodig is voor het werk: mijn hostingpartij, mijn aanbieder van e-mail en agenda, het platform waarmee ik fotogalerijen lever, en mijn boekhouder. Deze partijen verwerken gegevens in mijn opdracht, op basis van afspraken met mij.",
+        "Ik verkoop geen gegevens. Waar mogelijk blijven gegevens binnen de EU. Zit een aanbieder buiten de Europese Economische Ruimte, dan gebruik ik waarborgen zoals modelcontractbepalingen."
+      ]],
+      ["Cookies en tracking", [
+        "Ik gebruik Google Analytics 4 om te zien welke pagina’s nuttig zijn. Het laadt pas nadat je analytische cookies accepteert in de banner, en ik gebruik het niet voor advertenties en verkoop deze gegevens niet. Je kunt je keuze altijd wijzigen via “Cookie-instellingen” onderaan de pagina. Zonder je toestemming worden er geen analytische cookies geplaatst.",
+        "Mijn contactformulieren zijn tegen spam beschermd met Cloudflare Turnstile. Als je een formulier verstuurt, controleert Cloudflare of je een echte bezoeker bent en kan het daarvoor technische gegevens verwerken, zoals je IP-adres. Daarbij worden geen advertentiecookies gebruikt."
+      ]],
+      ["Hoe ik je gegevens beveilig", [
+        "Alleen ik en de mensen die me bij een klus helpen hebben toegang. Apparaten en accounts zijn beveiligd met sterke wachtwoorden en tweestapsverificatie, de site draait op HTTPS en van fotobestanden worden back-ups gemaakt."
+      ]],
+      ["Je rechten", [
+        "Je kunt me altijd vragen om:",
+        ["list", [
+          "je te laten zien welke gegevens ik over je heb",
+          "gegevens te corrigeren die niet kloppen",
+          "je gegevens te verwijderen",
+          "het gebruik te beperken, of er bezwaar tegen te maken",
+          "je je gegevens te geven in een vorm die je opnieuw kunt gebruiken"
+        ]],
+        "Mail me en ik antwoord binnen een maand."
+      ]],
+      ["Klachten", [
+        "Ik los een probleem het liefst eerst samen met je op. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens, via autoriteitpersoonsgegevens.nl."
+      ]],
+      ["Wijzigingen in deze verklaring", [
+        "Verander ik iets belangrijks, dan pas ik deze pagina en de datum bovenaan aan."
+      ]]
+    ],
+    "qtitle": "Vragen over je gegevens?",
+    "qtext": "Mail me, dan reageer ik binnen een paar werkdagen."
+  },
+  "TERMS": {
+    "file": "Voorwaarden",
+    "title": "Algemene voorwaarden",
+    "eyebrow": "Juridisch",
+    "sub": "De spelregels voor onze samenwerking, in gewone taal.",
+    "short": [
+      "Je krijgt hoogwaardige, volledig bewerkte foto’s, geleverd zoals afgesproken: hoogtepunten tijdens het event, de rest binnen 24 uur.",
+      "Ik houd het auteursrecht. Jij krijgt een licentie voor het gebruik dat we afspreken.",
+      "Facturen betaal je binnen 14 dagen. Annuleren is gratis tot 30 dagen voor het event.",
+      "Klopt er iets niet, laat het me binnen 7 dagen weten, dan maak ik het goed."
+    ],
+    "sections": [
+      ["Voor wie deze voorwaarden gelden", [
+        "Deze voorwaarden gelden voor elke offerte, overeenkomst en dienst van MartinHols.com, onderdeel van The Arrows (“ik”), met een opdrachtgever (“jij”). Afwijkingen gelden alleen als we ze schriftelijk afspreken. E-mail is prima. Jouw eigen algemene voorwaarden zijn niet van toepassing."
+      ]],
+      ["Offertes en boeken", [
+        "Een offerte is 30 dagen geldig. De boeking staat vast als je de offerte schriftelijk accepteert, of als ik je aanvraag bevestig. In de offerte staan de datum, de uren, de locatie, wat je geleverd krijgt en de prijs.",
+        "Verandert het plan, dan stuur ik een aangepaste offerte."
+      ]],
+      ["Het werk en de levering", [
+        "Ik werk met professionele apparatuur en reservemateriaal, in de stijl die je in mijn portfolio ziet. Ik volg je briefing en shotlist waar ik kan. Bij live events kan ik geen specifieke foto’s garanderen, omdat alles snel gaat.",
+        "Levertijden staan in de offerte. Bij events met snelle levering lever ik tijdens het event hoogwaardige, volledig bewerkte foto’s. Dat hangt meestal af van een goede verbinding of van partners op het event, wat we vooraf afspreken. De rest van de bewerkte foto’s volgt binnen 24 uur na het event, tenzij we iets anders afspreken."
+      ]],
+      ["Tarieven en betaling", [
+        "Alle prijzen zijn in euro’s en exclusief btw. Reiskosten en extra kosten spreken we vooraf af. Uren boven de boeking reken ik tegen het afgesproken uurtarief.",
+        "Facturen betaal je binnen 14 dagen na de factuurdatum. Bij grotere klussen kan ik vóór het event om een aanbetaling van 50% vragen. Bij te late betaling gelden de wettelijke handelsrente en redelijke incassokosten."
+      ]],
+      ["Annuleren en verplaatsen", [
+        "Er kan altijd iets tussenkomen. Zo ga ik daarmee om:",
+        ["list", [
+          "Meer dan 30 dagen voor het event: kosteloos.",
+          "30 tot 7 dagen ervoor: 50% van het afgesproken bedrag.",
+          "Minder dan 7 dagen ervoor: 100% van het afgesproken bedrag.",
+          "De datum verplaatsen: kosteloos als ik beschikbaar ben en je het me meer dan 14 dagen vooraf laat weten."
+        ]]
+      ]],
+      ["Wat ik van je nodig heb", [
+        "Om mijn beste werk te leveren heb ik nodig:",
+        ["list", [
+          "toegang en accreditatie voor het event, inclusief backstage waar afgesproken",
+          "het programma, een contactpersoon en je shotlist of prioriteiten",
+          "toestemming van de locatie en de organisator om te fotograferen",
+          "een veilige plek om te werken"
+        ]]
+      ]],
+      ["Auteursrecht en licentie", [
+        "Ik houd het auteursrecht op alle foto’s, op grond van de Auteurswet. Je krijgt een niet-exclusieve licentie voor het gebruik dat in de offerte staat, normaal gesproken je eigen marketing, communicatie, pers en social media. De licentie is onbeperkt in tijd, niet overdraagbaar en geldt niet voor doorverkoop of stockgebruik.",
+        "Vermeld waar dat redelijk is “Foto: Martin Hols”, bijvoorbeeld bij pers en op social media. Lichte aanpassingen zoals bijsnijden en kleuren afstemmen op een platform zijn prima. Bewerkingen die de betekenis van een foto veranderen niet.",
+        "Ander gebruik, zoals advertentiecampagnes of merchandise, vraagt om een uitgebreide licentie die we vooraf afspreken. Voor gebruik zonder licentie reken ik een toeslag van 100% bovenop de normale licentievergoeding."
+      ]],
+      ["Mensen en toestemming", [
+        "Jij bent verantwoordelijk voor het informeren van bezoekers dat er gefotografeerd wordt en voor de toestemmingen die op je locatie nodig zijn. Ik ben niet aansprakelijk voor claims die voortkomen uit beperkingen die mij niet verteld zijn."
+      ]],
+      ["Portfolio en promotie", [
+        "Ik mag de foto’s gebruiken in mijn portfolio, op mijn website en social media, bij awards en in mijn eigen promotie. Is een event vertrouwelijk, laat het me dan vóór de klus weten, dan leggen we dat schriftelijk vast."
+      ]],
+      ["Ruwe bestanden en archief", [
+        "Ruwe bestanden horen niet bij de levering. Ik bewaar de bewerkte foto’s minstens 2 jaar, maar bewaar zelf ook een kopie."
+      ]],
+      ["Klachten", [
+        "Is er iets mis met de levering, laat het me dan binnen 7 dagen schriftelijk weten. Ik los het op waar dat redelijkerwijs kan, bijvoorbeeld met een nieuwe bewerking."
+      ]],
+      ["Aansprakelijkheid", [
+        "Ik ben alleen aansprakelijk voor directe schade door opzet of grove nalatigheid van mijn kant, tot maximaal het factuurbedrag exclusief btw. Ik ben niet aansprakelijk voor indirecte schade, of voor zaken buiten mijn invloed, zoals geweigerde toegang, een geannuleerde act, het weer of het uitvallen van apparatuur ondanks goed reservemateriaal.",
+        "Kan ik zelf niet, bijvoorbeeld door ziekte, dan regel ik uit mijn netwerk een vervangende fotograaf van vergelijkbare kwaliteit. Niets in deze voorwaarden beperkt aansprakelijkheid die ik volgens de wet niet mag beperken."
+      ]],
+      ["Overmacht", [
+        "Wordt een event afgelast of kan het niet doorgaan door omstandigheden waar niemand iets aan kan doen, dan schiet geen van ons tekort. We zoeken samen naar een eerlijke oplossing, zoals een nieuwe datum."
+      ]],
+      ["Privacy", [
+        "Hoe ik met persoonsgegevens omga, staat in de privacyverklaring.",
+        ["link", "Lees de privacyverklaring"]
+      ]],
+      ["Toepasselijk recht", [
+        "Op deze voorwaarden is Nederlands recht van toepassing. We proberen een geschil eerst samen op te lossen. Lukt dat niet, dan gaat het naar de bevoegde rechter in Nederland."
+      ]]
+    ],
+    "qtitle": "Vragen over deze voorwaarden?",
+    "qtext": "Mail me. Ik maak het liever vóór de klus duidelijk dan erna."
+  },
+  "UPDATED": "28 oktober 2026"
+}
