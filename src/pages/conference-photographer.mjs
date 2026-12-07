@@ -10,6 +10,8 @@ export const page = landing({
   title: 'Conference Photographer | Martin Hols, Netherlands',
   description: 'Conference photographer in the Netherlands: speakers, audience and networking in one consistent set. Key images right after the event, usage rights included, fixed prices.',
   cat: 'corporate', catName: 'Corporate',
+  galleryMax: 32, // aantal foto's in de galerij
+  galleryPhotoIds: [], // eigen keuze uit het portfolio (photos.id, in volgorde); leeg = corporate-selectie
   hero: { file: 'portfolio/corporate-event-circular-auditorium.jpg', pos: '50% 45%', alt: 'Conference in a circular auditorium under a truss ceiling' },
   heroPhotoIds: CONF_HERO,
   eyebrow: 'Conferences', eyebrow2: 'Netherlands and abroad',

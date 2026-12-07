@@ -41,6 +41,8 @@ const mix = (arr, seed) => {
 };
 const PHOTOS = rank(mix(ORDERED.slice(0, MAX_ALL), 'all'));
 export const CAT_LIST = Object.fromEntries(SITE.categories.map((k) => [k.slug, rank(mix(ORDERED.filter((p) => p.cats.includes(k.slug)).slice(0, MAX_CAT), k.slug))]));
+// Handmatige keuze per landingspagina: foto's (photos.id) in de opgegeven volgorde; ontbrekende id's worden overgeslagen.
+export const pickGallery = (ids, slug) => ids.map((id) => dbPhotos.find((x) => x.id === id && !x.archived && localMap[x.url])).filter(Boolean).map((x) => fromDb(x, slug));
 // Voor landingspagina's: eerst de portfolio-selectie van de categorie, daarna aangevuld met andere foto's uit die categorie (ook uit projecten).
 export const catGallery = (slug, max) => {
   const base = CAT_LIST[slug] || [];

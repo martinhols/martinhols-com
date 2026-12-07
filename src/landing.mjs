@@ -2,7 +2,7 @@
 // Volgorde: hero, klanten, portfolio van één categorie, FAQ, over mij, prijstabel, laatste projecten, offerteformulier.
 import { SITE } from './site.mjs';
 import { esc, img, header, footer, turnstile, ARROW, ARROW16, ICONS } from './layout.mjs';
-import { tileFor, lightboxFor, catGallery } from './pages/portfolio.mjs';
+import { tileFor, lightboxFor, catGallery, pickGallery } from './pages/portfolio.mjs';
 import { PROJECTS, CATS } from './pages/projects.mjs';
 import { photosById } from './data.mjs';
 import { tr, lk } from './i18n.mjs';
@@ -20,7 +20,9 @@ export function landing(c) {
   const t = tr(c.lang), L = t.lp, H = (h) => lk(c.lang, h);
   const url = SITE.url + c.path;
   const formType = c.formType !== undefined ? c.formType : c.catName;
-  const list = catGallery(c.cat, c.galleryMax || 12);
+  // Met `galleryPhotoIds` bepaal je zelf welke foto's op de pagina staan (en in welke volgorde); anders de categorie-selectie.
+  const chosen = (c.galleryPhotoIds || []).length ? pickGallery(c.galleryPhotoIds, c.cat) : [];
+  const list = chosen.length >= 4 ? chosen : catGallery(c.cat, c.galleryMax || 12);
   // Hero-slider: bij voorkeur de vaste lijst `heroPhotoIds` (minstens 2 gevonden), anders de eerste 6 van de categorie.
   const picked = photosById(c.heroPhotoIds);
   const slides = (picked.length >= 2 ? picked : list.length >= 2 ? list.slice(0, 6) : [{ file: c.hero.file, alt: c.hero.alt, pos: c.hero.pos || '50% 50%', name: c.catName }]).map((p) => ({ file: p.file, alt: (c.lang === 'nl' && (p.altNl || p.alt_nl)) || p.alt, pos: p.pos, name: t.generic[p.name] || p.name }));
