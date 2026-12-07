@@ -20,6 +20,7 @@
         ["table", [
           ["Offerteaanvraag", "Naam, e-mailadres, datum van het event, locatie, type event, je bericht", "Om je te antwoorden en een offerte te maken", "Tot 2 jaar na het laatste contact"],
           ["E-mail, telefoon en berichten", "Je contactgegevens en wat je me vertelt", "Om te reageren en de klus samen te plannen", "Tot 2 jaar na het laatste contact"],
+          ["Waar je aanvraag vandaan komt", "Als je het contactformulier verstuurt: de eerste pagina die je in deze sessie bezocht, de website waar je vandaan kwam en een eventuele campagnecode in de link (bijvoorbeeld van een advertentie). Hiervoor wordt geen cookie gebruikt; het blijft alleen in je browser tot je het tabblad sluit", "Om te zien welke pagina’s en kanalen tot aanvragen leiden, zodat ik de site kan verbeteren", "Maximaal 2 jaar na het laatste contact, samen met je bericht"],
           ["Afspraken en facturen", "Bedrijfs- en contactnamen, factuurgegevens", "Om de klus uit te voeren, te factureren en mijn administratie bij te houden", "7 jaar, zoals de Nederlandse belastingwet vereist"],
           ["Bezoekersstatistieken (Google Analytics 4)", "Bekeken pagina’s, type apparaat, browser, globale locatie en hoe je op de site kwam. Alleen nadat je cookies accepteert", "Om te zien welke pagina’s nuttig zijn en de site te verbeteren", "Tot 14 maanden in Google Analytics"],
           ["Eventfoto’s", "Beelden van bezoekers, artiesten en crew", "Om de klus op te leveren en mijn werk te laten zien", "Zoals afgesproken met de opdrachtgever; portfolio tot verwijdering"]
@@ -45,7 +46,7 @@
       ]],
       ["Cookies en tracking", [
         "Ik gebruik Google Analytics 4 om te zien welke pagina’s nuttig zijn. Het laadt pas nadat je analytische cookies accepteert in de banner, en ik gebruik het niet voor advertenties en verkoop deze gegevens niet. Je kunt je keuze altijd wijzigen via “Cookie-instellingen” onderaan de pagina. Zonder je toestemming worden er geen analytische cookies geplaatst.",
-        "Mijn contactformulieren zijn tegen spam beschermd met Cloudflare Turnstile. Als je een formulier verstuurt, controleert Cloudflare of je een echte bezoeker bent en kan het daarvoor technische gegevens verwerken, zoals je IP-adres. Daarbij worden geen advertentiecookies gebruikt."
+        "Als je het contactformulier verstuurt, ontvang ik ook de eerste pagina die je bezocht en de website of campagne waar je vandaan kwam, en wordt vastgelegd dat er een aanvraag is verstuurd (dat laatste in Google Analytics alleen als je analytische cookies hebt geaccepteerd). Mijn contactformulieren zijn tegen spam beschermd met Cloudflare Turnstile. Als je een formulier verstuurt, controleert Cloudflare of je een echte bezoeker bent en kan het daarvoor technische gegevens verwerken, zoals je IP-adres. Daarbij worden geen advertentiecookies gebruikt."
       ]],
       ["Hoe ik je gegevens beveilig", [
         "Alleen ik en de mensen die me bij een klus helpen hebben toegang. Apparaten en accounts zijn beveiligd met sterke wachtwoorden en tweestapsverificatie, de site draait op HTTPS en van fotobestanden worden back-ups gemaakt."
