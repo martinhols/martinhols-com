@@ -73,11 +73,16 @@ async function localize(dist, urls, dims, names = {}) {
   console.log(`[data] ${Object.keys(localMap).length} foto's naar de site gekopieerd (${stats.hit} uit cache, ${stats.miss} van Supabase)`);
 }
 
+// Nederlandse teksten voor database-inhoud (src/content/db-nl.json). Een waarde in de database (summary_nl, faq_nl, alt_nl) gaat voor.
+const NL = JSON.parse(fs.readFileSync(new URL('./content/db-nl.json', import.meta.url), 'utf8'));
+
 export async function prepareData(dist) {
   dbProjects = await get('projects', 'event_date.desc.nullslast,created_at.desc');
   dbPosts = await get('posts', 'published_at.desc.nullslast,created_at.desc');
   dbPhotos = await get('photos', 'created_at.asc', false);
   dbSeo = await get('seo_pages', 'path.asc', false);
+  for (const d of dbProjects) { const n = NL.projects[d.slug] || {}; if (!d.summary_nl && n.summary) d.summary_nl = n.summary; if (!(Array.isArray(d.faq_nl) && d.faq_nl.length) && n.faq) d.faq_nl = n.faq; }
+  for (const x of dbPhotos) if (!x.alt_nl && NL.photos[x.id]) x.alt_nl = NL.photos[x.id];
   const pub = new Set(dbProjects.map((p) => p.id));
   dbPhotos = dbPhotos.filter((x) => x.portfolio || x.home_hero || x.cat_header || (x.project_id && pub.has(x.project_id)));
   const dims = Object.fromEntries(dbPhotos.map((x) => [x.url, [x.width, x.height]]));
@@ -110,7 +115,7 @@ export function bestPhoto(cat) {
   return t[0] ? { file: t[0].url, alt: (t[0].alt || '').trim() || [t[0].event, t[0].city, t[0].year].filter(Boolean).join(', ') || 'Event photography', pos: posOf(t[0]) } : null;
 }
 
-const slideOf = (x) => ({ file: x.url, name: x.event || x.caption || 'Event photography', pos: posOf(x), alt: (x.alt || '').trim() || [x.event, x.city, x.year].filter(Boolean).join(', ') || 'Event photography' });
+const slideOf = (x) => ({ file: x.url, name: x.event || x.caption || 'Event photography', pos: posOf(x), alt: (x.alt || '').trim() || [x.event, x.city, x.year].filter(Boolean).join(', ') || 'Event photography', altNl: (x.alt_nl || '').trim() || '' });
 
 // De gekozen hero-foto's voor de homepage, op volgorde (leeg = vaste selectie).
 export function heroPhotos() {

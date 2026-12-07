@@ -8,10 +8,11 @@ const links = [
   ['Projects', '/projects', 'Recent work, event by event'],
   ['Blog', '/blog', 'Notes from the pit'],
   ['Contact', '/contact', 'Planning an event? Let’s talk'],
+  ['Nederlands', '/nl', 'Liever Nederlands? Naar de Nederlandse homepage'],
 ];
 
 export const page = {
-  path: '/404',
+  path: '/404', lang: 'en', switchHref: '/nl',
   title: 'Page not found | Martin Hols',
   description: 'This page is not in the shot. Find the portfolio, projects and contact details here.',
   noindex: true,
@@ -28,7 +29,7 @@ export const page = {
 
   <section class="cream nf-links" data-theme="cream" aria-labelledby="nf-h">
     <p class="t-eyebrow acc" id="nf-h">Pick a better frame</p>
-    <ul>${links.map(([t, h, d]) => `<li><a href="${h}"><b>${t}</b><span>${d}</span><i aria-hidden="true">${ARROW16}</i></a></li>`).join('')}</ul>
+    <ul>${links.map(([t, h, d]) => `<li><a href="${h}"${h === '/nl' ? ' hreflang="nl" lang="nl"' : ''}><b>${t}</b><span>${d}</span><i aria-hidden="true">${ARROW16}</i></a></li>`).join('')}</ul>
   </section>
   ${contactSection('tomorrowland-stage-night.jpg')}
   ${footer()}`,

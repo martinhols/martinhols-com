@@ -2,58 +2,67 @@ import { readFileSync } from 'node:fs';
 import { SITE } from '../site.mjs';
 import { dbProjects, dbPhotos, siteUrl, localMap } from '../data.mjs';
 const altOf = Object.fromEntries(dbPhotos.filter((x) => x.alt).map((x) => [x.url, x.alt]));
+const altNlOf = Object.fromEntries(dbPhotos.filter((x) => x.alt_nl).map((x) => [x.url, x.alt_nl]));
 import { esc, img, header, contactSection, footer, ARROW, ARROW16 } from '../layout.mjs';
+import { tr, lk } from '../i18n.mjs';
 
 const STATIC = JSON.parse(readFileSync(new URL('../projects.json', import.meta.url)));
-const fromDb = dbProjects.filter((d) => d.hero_url).map((d) => ({ slug: d.slug, cat: d.category, title: d.title, file: d.hero_url, pos: '50% 50%', alt: altOf[d.hero_url] || `${d.title}, event photography by Martin Hols`, href: `/projects/${d.slug}`, db: d }));
+const fromDb = dbProjects.filter((d) => d.hero_url).map((d) => ({ slug: d.slug, cat: d.category, title: d.title, file: d.hero_url, pos: '50% 50%', alt: altOf[d.hero_url] || `${d.title}, event photography by Martin Hols`, altNl: altNlOf[d.hero_url] || `${d.title}, eventfotografie door Martin Hols`, href: `/projects/${d.slug}`, db: d }));
 const dbSlugs = new Set(fromDb.map((p) => p.slug));
 export const PROJECTS = [...fromDb.filter((p) => p.db.pinned), ...fromDb.filter((p) => !p.db.pinned), ...STATIC.filter((p) => !dbSlugs.has(p.slug))];
 export const CATS = Object.fromEntries(SITE.categories.map((c) => [c.slug, c.name]));
 
-const card = (p, cls = 'prc') => `<a class="${cls}" data-c="${p.cat}" href="${p.href}"><span class="im">${img(p.file, p.alt, { style: `object-position:${p.pos}`, thumb: true })}</span><span class="tx"><span class="tt"><span class="ce">${CATS[p.cat]}</span><span class="nm">${esc(p.title)}</span></span><span class="rb">${ARROW}</span></span></a>`;
+const card = (p, cls = 'prc', lang = 'en') => `<a class="${cls}" data-c="${p.cat}" href="${lk(lang, p.href)}"><span class="im">${img(p.file, (lang === 'nl' && p.altNl) || p.alt, { style: `object-position:${p.pos}`, thumb: true })}</span><span class="tx"><span class="tt"><span class="ce">${tr(lang).cats[p.cat] || CATS[p.cat]}</span><span class="nm">${esc(p.title)}</span></span><span class="rb">${ARROW}</span></span></a>`;
 
-const phero = (file, alt, pos, eyebrow, h1, lead) => `
+const phero = (file, alt, pos, eyebrow, h1, lead, lang = 'en') => `
   <header class="panel phero phero-s" id="main">
     ${img(file, alt, { priority: true, style: `object-position:${pos}` })}
     <div class="shade"></div>
-    ${header('/projects')}
+    ${header('/projects', lang)}
     <div class="ph-tx">${eyebrow}<h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>
-    ${lead ? '' : `<div class="notch n-br ph-n"><p class="t-nav">Scroll</p><a class="rb" href="#detail" aria-label="Scroll down" style="width:56px;height:56px">${ARROW}</a></div>`}
+    ${lead ? '' : `<div class="notch n-br ph-n"><p class="t-nav">Scroll</p><a class="rb" href="#detail" aria-label="${lang === 'nl' ? 'Naar beneden' : 'Scroll down'}" style="width:56px;height:56px">${ARROW}</a></div>`}
   </header>`;
 
 // ---------- overzicht ----------
 const counts = (k) => (k === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.cat === k).length);
-const pillsRow = [['all', 'All']].concat(SITE.categories.map((c) => [c.slug, c.name]));
-const listPage = {
-  path: '/projects',
-  title: 'Projects: recent event and festival photography | Martin Hols',
-  description: 'Recent event photography projects by Martin Hols: Mysteryland, Defqon.1, Tomorrowland, Formula 1 and more. Browse the latest work or filter by category.',
-  ogImage: 'portfolio/mysteryland-sunset-stone-hand-stage.jpg',
-  jsonld: [
-    {
-      '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${SITE.url}/projects#page`, url: `${SITE.url}/projects`, name: 'Latest projects by Martin Hols', inLanguage: 'en',
-      isPartOf: { '@id': `${SITE.url}/#website` },
-      mainEntity: { '@type': 'ItemList', itemListElement: PROJECTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE.url + p.href })) },
-    },
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + '/' }, { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE.url}/projects` }] },
-  ],
-  body: `
+const LTX = {
+  en: { title: 'Projects: recent event and festival photography | Martin Hols', desc: 'Recent event photography projects by Martin Hols: Mysteryland, Defqon.1, Tomorrowland, Formula 1 and more. Browse the latest work or filter by category.', name: 'Latest projects by Martin Hols', h1: 'Latest projects.', sub: 'Every event is a story. Browse the most recent work, or filter by category.', n: (n) => `${n} projects`, all: 'All', filter: 'Filter by category', crumb: 'Projects' },
+  nl: { title: 'Projecten: recente eventfotografie | Martin Hols', desc: 'Recente projecten van eventfotograaf Martin Hols: Pinkpop, de Dutch Grand Prix, Albert Heijn, Sendcloud en meer. Bekijk het werk of filter per categorie.', name: 'Laatste projecten van Martin Hols', h1: 'Laatste projecten.', sub: 'Elk event is een verhaal. Bekijk het nieuwste werk, of filter per categorie.', n: (n) => `${n} projecten`, all: 'Alle', filter: 'Filter op categorie', crumb: 'Projecten' },
+};
+const listPage = (lang) => {
+  const X = LTX[lang], t = tr(lang), L = (h) => lk(lang, h), path = L('/projects');
+  const pillsRow = [['all', X.all]].concat(SITE.categories.map((c) => [c.slug, t.cats[c.slug] || c.name]));
+  return {
+    path, lang,
+    title: X.title,
+    description: X.desc,
+    ogImage: 'portfolio/mysteryland-sunset-stone-hand-stage.jpg',
+    jsonld: [
+      {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${SITE.url}${path}#page`, url: `${SITE.url}${path}`, name: X.name, inLanguage: lang,
+        isPartOf: { '@id': `${SITE.url}/#website` },
+        mainEntity: { '@type': 'ItemList', itemListElement: PROJECTS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.title, url: SITE.url + L(p.href) })) },
+      },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + (lang === 'nl' ? '/nl' : '/') }, { '@type': 'ListItem', position: 2, name: X.crumb, item: `${SITE.url}${path}` }] },
+    ],
+    body: `
   <header class="panel subhero" id="main">
-    ${header('/projects')}
-    <div><p class="t-eyebrow acc">Projects</p><h1>Latest projects.</h1></div>
-    <p class="sub">Every event is a story. Browse the most recent work, or filter by category.</p>
+    ${header('/projects', lang)}
+    <div><p class="t-eyebrow acc">${t.lp.projects}</p><h1>${X.h1}</h1></div>
+    <p class="sub">${X.sub}</p>
   </header>
 
   <section class="cream lst" data-theme="cream" aria-labelledby="lst-h">
     <div class="lh">
-      <p class="t-eyebrow dim" id="lst-h">${PROJECTS.length} projects</p>
-      <div class="fpr" role="radiogroup" aria-label="Filter by category">${pillsRow.map(([k, l], i) => `<input type="radio" name="f" id="f-${k}"${i === 0 ? ' checked' : ''}><label for="f-${k}">${l}<i>${counts(k)}</i></label>`).join('')}</div>
+      <p class="t-eyebrow dim" id="lst-h">${X.n(PROJECTS.length)}</p>
+      <div class="fpr" role="radiogroup" aria-label="${X.filter}">${pillsRow.map(([k, l], i) => `<input type="radio" name="f" id="f-${k}"${i === 0 ? ' checked' : ''}><label for="f-${k}">${l}<i>${counts(k)}</i></label>`).join('')}</div>
     </div>
-    <div class="pgr">${PROJECTS.map((p) => card(p)).join('')}</div>
+    <div class="pgr">${PROJECTS.map((p) => card(p, 'prc', lang)).join('')}</div>
   </section>
 
-  ${contactSection('tomorrowland-stage-night.jpg')}
-  ${footer()}`,
+  ${contactSection('tomorrowland-stage-night.jpg', lang)}
+  ${footer(lang)}`,
+  };
 };
 
 // ---------- detailpagina: Mysteryland ----------
@@ -137,9 +146,19 @@ const detailPage = {
 };
 
 
-// Detailpagina's uit de database (Supabase)
-const dbDetail = (p) => {
-  const d = p.db, faq = (Array.isArray(d.faq) ? d.faq : []).filter((f) => f.q && f.a);
+// Detailpagina's uit de database (Supabase). Nederlands: summary_nl en faq_nl; ontbreken die, dan een nette Nederlandse standaardzin.
+const DTX = {
+  en: { project: 'Project', summary: 'Project summary', client: 'Client', event: 'Event', location: 'Location', date: 'Date', photos: 'Photos', questions: 'Questions about this project', title: (e, c) => `${e} event photography${c ? ` for ${c}` : ''} | Martin Hols`, sum: (e, c) => `Martin Hols was the event photographer at ${e}${c ? `, commissioned by ${c}` : ''}.`, work: (t) => `${t} event photography`, crumb: 'Projects' },
+  nl: { project: 'Project', summary: 'Projectsamenvatting', client: 'Opdrachtgever', event: 'Event', location: 'Locatie', date: 'Datum', photos: 'Foto’s', questions: 'Vragen over dit project', title: (e, c) => `${e} eventfotografie${c ? ` voor ${c}` : ''} | Martin Hols`, sum: (e, c) => `Martin Hols was eventfotograaf bij ${e}${c ? `, in opdracht van ${c}` : ''}.`, work: (t) => `${t}, eventfotografie`, crumb: 'Projecten' },
+};
+// Plaatsnamen in het Nederlands (de database bewaart ze in het Engels).
+const placeNl = (s) => String(s || '').replace(/,?\s*(The|the) Netherlands$/, ', Nederland').replace(/^, /, '').replace(/,\s*USA$/, ', Verenigde Staten').replace(/,\s*Belgium$/, ', België');
+const dbDetail = (p, lang) => {
+  const X = DTX[lang], t = tr(lang), L = (h) => lk(lang, h);
+  const d = p.db, nl = lang === 'nl';
+  const faqSrc = nl && Array.isArray(d.faq_nl) && d.faq_nl.length ? d.faq_nl : nl ? [] : d.faq;
+  const faq = (Array.isArray(faqSrc) ? faqSrc : []).filter((f) => f.q && f.a);
+  const alt = (u) => (nl && altNlOf[u]) || altOf[u] || X.work(d.title);
   // Alle foto's van het project in de galerij: eerst de volgorde uit de admin, daarna hero, card en de rest.
   const mine = dbPhotos.filter((x) => x.project_id === d.id);
   const gal = [...new Set([...(Array.isArray(d.gallery) ? d.gallery : []), ...mine.filter((x) => x.slot === 'hero' || x.slot === 'card').map((x) => x.url), d.hero_url, ...mine.map((x) => x.url)].filter(Boolean))];
@@ -158,23 +177,27 @@ const dbDetail = (p) => {
     }
     rows.push(row);
   }
-  const fx = [['Client', d.client], ['Event', d.event_name || d.title], ['Location', d.location], ['Date', d.event_date && new Date(d.event_date).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' })]].filter(([, v]) => v);
-  const sum = d.summary || `Martin Hols was the event photographer at ${d.event_name || d.title}${d.client ? `, commissioned by ${d.client}` : ''}.`;
+  const ev = nl ? (d.event_name || d.title).replace(/\bFormula 1\b/g, 'Formule 1') : d.event_name || d.title;
+  const loc = nl ? placeNl(d.location) : d.location;
+  const fx = [[X.client, d.client], [X.event, ev], [X.location, loc], [X.date, d.event_date && new Date(d.event_date).toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', day: 'numeric' })]].filter(([, v]) => v);
+  const sum = (nl ? d.summary_nl : d.summary) || X.sum(ev, d.client);
+  const path = L(`/projects/${d.slug}`);
   return {
-    path: `/projects/${d.slug}`, title: `${d.event_name || d.title} event photography${d.client ? ` for ${d.client}` : ''} | Martin Hols`, description: sum.slice(0, 200), ogImage: d.hero_url,
+    path, lang, title: X.title(ev, d.client), description: sum.slice(0, 200), ogImage: d.hero_url,
     jsonld: [
-      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: `${d.title} event photography`, url: `${SITE.url}/projects/${d.slug}`, inLanguage: 'en', creator: { '@id': `${SITE.url}/#martin` }, about: { '@type': 'Event', name: d.event_name || d.title, ...(d.location ? { location: d.location } : {}), ...(d.event_date ? { startDate: d.event_date } : {}) }, image: [d.hero_url, ...gal].map((u) => (u.startsWith('/') ? SITE.url + u : /^https?:/.test(siteUrl(u)) ? siteUrl(u) : SITE.url + siteUrl(u))) },
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: X.work(d.title), url: `${SITE.url}${path}`, inLanguage: lang, creator: { '@id': `${SITE.url}/#martin` }, about: { '@type': 'Event', name: ev, ...(d.location ? { location: loc } : {}), ...(d.event_date ? { startDate: d.event_date } : {}) }, image: [d.hero_url, ...gal].map((u) => (u.startsWith('/') ? SITE.url + u : /^https?:/.test(siteUrl(u)) ? siteUrl(u) : SITE.url + siteUrl(u))) },
       ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
-      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Projects', '/projects'], [d.title, `/projects/${d.slug}`]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE.url + u })) },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', nl ? '/nl' : '/'], [X.crumb, L('/projects')], [d.title, path]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE.url + u })) },
     ],
     body: `
-  ${phero(d.hero_url, p.alt, '50% 50%', `<div class="eyebrows"><p class="t-eyebrow acc">Project</p><i></i><p class="t-eyebrow dim">${CATS[d.category]}</p></div>`, `${esc(d.title)}.`, '')}
-  <section class="cream psum" id="detail" data-theme="cream"><div class="ps-l"><p class="t-eyebrow acc">Project summary</p><p class="sum">${esc(sum)}</p></div>
+  ${phero(d.hero_url, (nl && p.altNl) || p.alt, '50% 50%', `<div class="eyebrows"><p class="t-eyebrow acc">${X.project}</p><i></i><p class="t-eyebrow dim">${t.cats[d.category] || CATS[d.category]}</p></div>`, `${esc(d.title)}.`, '', lang)}
+  <section class="cream psum" id="detail" data-theme="cream"><div class="ps-l"><p class="t-eyebrow acc">${X.summary}</p><p class="sum">${esc(sum)}</p></div>
     <dl class="fxg" style="--n:${Math.min(fx.length, 4)}">${fx.map(([k, v]) => `<div class="fx"><dt class="t-eyebrow dim">${k}</dt><dd class="v">${esc(v)}</dd></div>`).join('')}</dl></section>
-  ${rows.length ? `<section class="panel pgal" aria-label="Photos">${rows.map((r) => { const S = r.reduce((a, [, x]) => a + x, 0); return `<div class="pr${r.length > 1 && r.every(([, x]) => x < 0.9) ? ' pv' : ''}" style="--s:${S.toFixed(3)};--n:${r.length}">${r.map(([u, x]) => `<div class="pi" style="flex:${x.toFixed(3)} 1 0;aspect-ratio:${x.toFixed(3)}">${img(u, altOf[u] || `${d.title} event photography`)}</div>`).join('')}</div>`; }).join('')}</section>` : ''}
-  ${faq.length ? `<section class="cream pfaq" data-theme="cream"><p class="t-eyebrow dim">Questions about this project</p><div class="pqg">${faq.map((f) => `<div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('')}</div></section>` : ''}
-  ${contactSection('tomorrowland-stage-night.jpg')}
-  ${footer()}`,
+  ${rows.length ? `<section class="panel pgal" aria-label="${X.photos}">${rows.map((r) => { const S = r.reduce((a, [, x]) => a + x, 0); return `<div class="pr${r.length > 1 && r.every(([, x]) => x < 0.9) ? ' pv' : ''}" style="--s:${S.toFixed(3)};--n:${r.length}">${r.map(([u, x]) => `<div class="pi" style="flex:${x.toFixed(3)} 1 0;aspect-ratio:${x.toFixed(3)}">${img(u, alt(u))}</div>`).join('')}</div>`; }).join('')}</section>` : ''}
+  ${faq.length ? `<section class="cream pfaq" data-theme="cream"><p class="t-eyebrow dim">${X.questions}</p><div class="pqg">${faq.map((f) => `<div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('')}</div></section>` : ''}
+  ${contactSection('tomorrowland-stage-night.jpg', lang)}
+  ${footer(lang)}`,
   };
 };
-export const pages = [listPage, ...fromDb.filter((p) => p.slug !== M.slug).map(dbDetail)];
+const details = fromDb.filter((p) => p.slug !== M.slug);
+export const pages = ['en', 'nl'].flatMap((lang) => [listPage(lang), ...details.map((p) => dbDetail(p, lang))]);

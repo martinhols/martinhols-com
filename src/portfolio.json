@@ -6,7 +6,8 @@
     "pos": "50% 50%",
     "name": "Tomorrowland",
     "rank": "No. 02",
-    "alt": "Tomorrowland mainstage with fireworks over a packed crowd at night"
+    "alt": "Tomorrowland mainstage with fireworks over a packed crowd at night",
+    "alt_nl": "Mainstage van Tomorrowland met vuurwerk boven een volle menigte in de nacht"
   },
   {
     "slug": "defqon1-djs-neon-green-arena",
@@ -15,7 +16,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 03",
-    "alt": "Two DJs in neon green outfits on stage in front of a packed Defqon.1 arena"
+    "alt": "Two DJs in neon green outfits on stage in front of a packed Defqon.1 arena",
+    "alt_nl": "Twee dj’s in neongroene outfits op het podium voor een volle Defqon.1-arena"
   },
   {
     "slug": "performer-orange-podium-las-vegas",
@@ -24,7 +26,8 @@
     "pos": "50% 50%",
     "name": "F1 Las Vegas Grand Prix",
     "rank": "No. 04",
-    "alt": "Performer with microphone and sunglasses at the Formula 1 Las Vegas Grand Prix"
+    "alt": "Performer with microphone and sunglasses at the Formula 1 Las Vegas Grand Prix",
+    "alt_nl": "Artiest met microfoon en zonnebril bij de Formule 1 Las Vegas Grand Prix"
   },
   {
     "slug": "f1-las-vegas-grandstand-sphere",
@@ -33,7 +36,8 @@
     "pos": "50% 50%",
     "name": "F1 Las Vegas Grand Prix",
     "rank": "No. 05",
-    "alt": "Grandstand crowd at the Formula 1 Las Vegas Grand Prix with the Sphere glowing in the background"
+    "alt": "Grandstand crowd at the Formula 1 Las Vegas Grand Prix with the Sphere glowing in the background",
+    "alt_nl": "Publiek op de tribune bij de Formule 1 Las Vegas Grand Prix, met de oplichtende Sphere op de achtergrond"
   },
   {
     "slug": "guitarist-live-show-blue-light",
@@ -42,7 +46,8 @@
     "pos": "50% 30%",
     "name": "Live show",
     "rank": "No. 06",
-    "alt": "Guitarist in mid-solo under blue stage light"
+    "alt": "Guitarist in mid-solo under blue stage light",
+    "alt_nl": "Gitarist midden in een solo onder blauw podiumlicht"
   },
   {
     "slug": "mysteryland-stage-fireworks-crowd",
@@ -51,7 +56,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 07",
-    "alt": "Fireworks fanning out behind the Mysteryland stage over a huge crowd"
+    "alt": "Fireworks fanning out behind the Mysteryland stage over a huge crowd",
+    "alt_nl": "Vuurwerk waaiert uit achter het podium van Mysteryland boven een enorme menigte"
   },
   {
     "slug": "festival-fountains-rainbow",
@@ -60,7 +66,8 @@
     "pos": "50% 55%",
     "name": "Festival grounds",
     "rank": "No. 08",
-    "alt": "Fountains with a rainbow at the festival grounds"
+    "alt": "Fountains with a rainbow at the festival grounds",
+    "alt_nl": "Fonteinen met een regenboog op het festivalterrein"
   },
   {
     "slug": "live-show-flame-jets-video-screen",
@@ -69,7 +76,8 @@
     "pos": "50% 50%",
     "name": "Live show",
     "rank": "No. 09",
-    "alt": "Flame jets in front of a giant video screen during a live show"
+    "alt": "Flame jets in front of a giant video screen during a live show",
+    "alt_nl": "Vlammenwerpers voor een gigantisch videoscherm tijdens een liveshow"
   },
   {
     "slug": "handball-match-arena-crowd",
@@ -78,7 +86,8 @@
     "pos": "50% 50%",
     "name": "Handball",
     "rank": "No. 10",
-    "alt": "Handball match in a packed arena seen from above"
+    "alt": "Handball match in a packed arena seen from above",
+    "alt_nl": "Handbalwedstrijd in een volle arena, van bovenaf gezien"
   },
   {
     "slug": "defqon1-stage-wall-of-fire",
@@ -87,7 +96,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 11",
-    "alt": "Wall of fire above the stage at Defqon.1"
+    "alt": "Wall of fire above the stage at Defqon.1",
+    "alt_nl": "Muur van vuur boven het podium op Defqon.1"
   },
   {
     "slug": "corporate-event-circular-auditorium",
@@ -96,7 +106,8 @@
     "pos": "50% 50%",
     "name": "Corporate event",
     "rank": "No. 12",
-    "alt": "Corporate event in a circular auditorium under a truss ceiling"
+    "alt": "Corporate event in a circular auditorium under a truss ceiling",
+    "alt_nl": "Zakelijk event in een rond auditorium onder een plafond van trussen"
   },
   {
     "slug": "mysteryland-stage-towers-green-field",
@@ -105,7 +116,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 13",
-    "alt": "Mysteryland stage with tall tower structures in a green field"
+    "alt": "Mysteryland stage with tall tower structures in a green field",
+    "alt_nl": "Podium van Mysteryland met hoge torens in een groen veld"
   },
   {
     "slug": "f1-las-vegas-fireworks-straight",
@@ -114,7 +126,8 @@
     "pos": "50% 50%",
     "name": "F1 Las Vegas Grand Prix",
     "rank": "No. 14",
-    "alt": "Fireworks above the main straight and grandstands at the Las Vegas Grand Prix"
+    "alt": "Fireworks above the main straight and grandstands at the Las Vegas Grand Prix",
+    "alt_nl": "Vuurwerk boven het rechte stuk en de tribunes bij de Las Vegas Grand Prix"
   },
   {
     "slug": "defqon1-main-stage-daylight",
@@ -123,7 +136,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 15",
-    "alt": "Defqon.1 main stage in daylight with a packed red-lit crowd area"
+    "alt": "Defqon.1 main stage in daylight with a packed red-lit crowd area",
+    "alt_nl": "Mainstage van Defqon.1 bij daglicht met een vol, rood verlicht publieksvak"
   },
   {
     "slug": "tomorrowland-stage-laser-beams",
@@ -132,7 +146,8 @@
     "pos": "50% 50%",
     "name": "Tomorrowland",
     "rank": "No. 16",
-    "alt": "Tomorrowland stage with laser beams over the crowd"
+    "alt": "Tomorrowland stage with laser beams over the crowd",
+    "alt_nl": "Podium van Tomorrowland met laserstralen boven het publiek"
   },
   {
     "slug": "mysteryland-colourful-flags-hill",
@@ -141,7 +156,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 17",
-    "alt": "Colourful festival flags on a hill under a blue sky"
+    "alt": "Colourful festival flags on a hill under a blue sky",
+    "alt_nl": "Kleurrijke festivalvlaggen op een heuvel onder een blauwe lucht"
   },
   {
     "slug": "festival-stage-fireworks-fan-night",
@@ -150,7 +166,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 18",
-    "alt": "Fireworks fanning out above a festival stage at night"
+    "alt": "Fireworks fanning out above a festival stage at night",
+    "alt_nl": "Vuurwerk waaiert ’s nachts uit boven een festivalpodium"
   },
   {
     "slug": "f1-las-vegas-pit-lane-grandstand",
@@ -159,7 +176,8 @@
     "pos": "50% 50%",
     "name": "F1 Las Vegas Grand Prix",
     "rank": "No. 19",
-    "alt": "Pit lane and grandstand during the Las Vegas Grand Prix"
+    "alt": "Pit lane and grandstand during the Las Vegas Grand Prix",
+    "alt_nl": "Pitstraat en tribune tijdens de Las Vegas Grand Prix"
   },
   {
     "slug": "festival-pink-canopy-stage-crowd",
@@ -168,7 +186,8 @@
     "pos": "50% 50%",
     "name": "Festival grounds",
     "rank": "No. 20",
-    "alt": "Pink canopy stage with a crowd in the sunshine"
+    "alt": "Pink canopy stage with a crowd in the sunshine",
+    "alt_nl": "Podium onder een roze overkapping met publiek in de zon"
   },
   {
     "slug": "defqon1-dj-circular-led-booth",
@@ -177,7 +196,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 21",
-    "alt": "DJ with raised arms inside a circular LED stage at Defqon.1"
+    "alt": "DJ with raised arms inside a circular LED stage at Defqon.1",
+    "alt_nl": "Dj met de armen omhoog in een rond ledpodium op Defqon.1"
   },
   {
     "slug": "festival-arch-stage-sunburst",
@@ -186,7 +206,8 @@
     "pos": "50% 50%",
     "name": "Festival grounds",
     "rank": "No. 23",
-    "alt": "Festival arch stage with the sun bursting over the crowd"
+    "alt": "Festival arch stage with the sun bursting over the crowd",
+    "alt_nl": "Festivalpodium met boog, de zon breekt door boven het publiek"
   },
   {
     "slug": "mysteryland-stage-sunset-fireworks",
@@ -195,7 +216,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 24",
-    "alt": "Festival main stage at sunset with fireworks and a blue waterfall screen"
+    "alt": "Festival main stage at sunset with fireworks and a blue waterfall screen",
+    "alt_nl": "Mainstage van een festival bij zonsondergang met vuurwerk en een blauw watervalscherm"
   },
   {
     "slug": "defqon1-stage-fireworks-light-beams",
@@ -204,7 +226,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 25",
-    "alt": "Defqon.1 stage with fireworks and light beams over the crowd"
+    "alt": "Defqon.1 stage with fireworks and light beams over the crowd",
+    "alt_nl": "Podium van Defqon.1 met vuurwerk en lichtbundels boven het publiek"
   },
   {
     "slug": "mysteryland-stage-stone-hand-blue",
@@ -213,7 +236,8 @@
     "pos": "50% 45%",
     "name": "Mysteryland",
     "rank": "No. 26",
-    "alt": "Mysteryland stage with a stone hand in blue light and a crowd below"
+    "alt": "Mysteryland stage with a stone hand in blue light and a crowd below",
+    "alt_nl": "Podium van Mysteryland met een stenen hand in blauw licht en publiek eronder"
   },
   {
     "slug": "defqon1-stage-fireworks-red-crowd",
@@ -222,7 +246,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 27",
-    "alt": "Fireworks over the red Defqon.1 stage and a huge crowd"
+    "alt": "Fireworks over the red Defqon.1 stage and a huge crowd",
+    "alt_nl": "Vuurwerk boven het rode podium van Defqon.1 en een enorme menigte"
   },
   {
     "slug": "defqon1-dj-arms-spread-booth",
@@ -231,7 +256,8 @@
     "pos": "50% 40%",
     "name": "Defqon.1",
     "rank": "No. 28",
-    "alt": "DJ with arms spread wide in his booth at Defqon.1, seen from above"
+    "alt": "DJ with arms spread wide in his booth at Defqon.1, seen from above",
+    "alt_nl": "Dj met wijd gespreide armen in zijn booth op Defqon.1, van bovenaf gezien"
   },
   {
     "slug": "defqon1-djs-embrace-red-stage",
@@ -240,7 +266,8 @@
     "pos": "50% 50%",
     "name": "Defqon.1",
     "rank": "No. 29",
-    "alt": "Two DJs embracing on a red stage at Defqon.1 in front of the crowd"
+    "alt": "Two DJs embracing on a red stage at Defqon.1 in front of the crowd",
+    "alt_nl": "Twee dj’s omhelzen elkaar op een rood podium op Defqon.1, voor het publiek"
   },
   {
     "slug": "mysteryland-stage-glowing-hand-dusk",
@@ -249,7 +276,8 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 30",
-    "alt": "Mysteryland stage with a giant glowing hand at dusk"
+    "alt": "Mysteryland stage with a giant glowing hand at dusk",
+    "alt_nl": "Podium van Mysteryland met een gigantische oplichtende hand in de schemering"
   },
   {
     "slug": "mysteryland-stage-lasers-smoke-blue",
@@ -258,6 +286,7 @@
     "pos": "50% 50%",
     "name": "Mysteryland",
     "rank": "No. 31",
-    "alt": "Mysteryland stage with blue lasers cutting through smoke"
+    "alt": "Mysteryland stage with blue lasers cutting through smoke",
+    "alt_nl": "Podium van Mysteryland met blauwe lasers die door rook snijden"
   }
 ]

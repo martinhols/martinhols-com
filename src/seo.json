@@ -1,7 +1,7 @@
 {
   "/": {
     "title": "Event & Festival Photographer Netherlands | Martin Hols",
-    "description": "Award-winning event and festival photographer in the Netherlands, working worldwide. 2,132 events, edited photos during the event, the rest within 24 hours."
+    "description": "Award-winning event and festival photographer in the Netherlands, working worldwide. 2,132 events, key images right after the event, the rest in 1–2 days."
   },
   "/about": {
     "title": "About Martin Hols | Event Photographer, 2,132 Events",
@@ -13,15 +13,15 @@
   },
   "/portfolio/festivals": {
     "title": "Festival Photographer Netherlands | Martin Hols",
-    "description": "Festival photography by Martin Hols: main stages, crowds, pyro and fireworks at Tomorrowland, Defqon.1, Mysteryland and Pinkpop. Edited photos during the event."
+    "description": "Festival photography by Martin Hols: main stages, crowds, pyro and fireworks at Tomorrowland, Defqon.1, Mysteryland and Pinkpop. Key images after the event."
   },
   "/portfolio/corporate": {
     "title": "Corporate Event Photographer Netherlands | Martin Hols",
-    "description": "Corporate event photography: congresses, company days and brand activations. Fully edited photos during the event, the rest within 24 hours."
+    "description": "Corporate event photography: congresses, company days and brand activations. The key images right after the event, the rest within 1–2 days."
   },
   "/portfolio/sport": {
     "title": "Sports Event Photographer Netherlands | Martin Hols",
-    "description": "Sports event photography by Martin Hols: Formula 1 Dutch and Las Vegas Grand Prix, handball and more. Edited photos during the event."
+    "description": "Sports event photography by Martin Hols: Formula 1 Dutch and Las Vegas Grand Prix, handball and more. Key images right after the event."
   },
   "/portfolio/shows-music": {
     "title": "Concert & Show Photographer Netherlands | Martin Hols",
@@ -53,6 +53,6 @@
   },
   "/event-photographer-amsterdam": {
     "title": "Event Photographer Amsterdam | Martin Hols",
-    "description": "Event photographer in Amsterdam for conferences, company events and brand activations. Edited photos during the event, the rest in 24 hours. From €650."
+    "description": "Event photographer in Amsterdam for conferences, company events and brand activations. Key images right after the event, the rest in 1–2 days. From €650."
   }
 }
