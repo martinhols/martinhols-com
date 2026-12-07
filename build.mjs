@@ -62,6 +62,8 @@ for (const f of fs.readdirSync(path.join(root, 'src/pages')).filter((x) => x.end
   if (lost.length) console.log(`[taal] zonder tegenhanger: ${lost.map((p) => p.path).join(', ')}`);
 }
 
+for (const s of seoList) { const pg = pages.find((x) => x.path === s.path); s.landing = !!pg.landing; s.pair = pg.alternates ? pg.switchHref : null; }
+
 for (const p of pages) {
   const out = p.path === '/404' ? '404.html' : p.path === '/' ? 'index.html' : p.path.replace(/^\//, '') + '/index.html';
   fs.mkdirSync(path.dirname(path.join(dist, out)), { recursive: true });

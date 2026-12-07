@@ -4,7 +4,7 @@ import { SITE } from './site.mjs';
 import { esc, img, header, footer, turnstile, ARROW, ARROW16, ICONS } from './layout.mjs';
 import { tileFor, lightboxFor, catGallery, pickGallery } from './pages/portfolio.mjs';
 import { PROJECTS, CATS } from './pages/projects.mjs';
-import { photosById } from './data.mjs';
+import { photosById, dbSeo } from './data.mjs';
 import { tr, lk } from './i18n.mjs';
 
 const LOGOS = [
@@ -21,7 +21,8 @@ export function landing(c) {
   const url = SITE.url + c.path;
   const formType = c.formType !== undefined ? c.formType : c.catName;
   // Met `galleryPhotoIds` bepaal je zelf welke foto's op de pagina staan (en in welke volgorde); anders de categorie-selectie.
-  const chosen = (c.galleryPhotoIds || []).length ? pickGallery(c.galleryPhotoIds, c.cat) : [];
+  const ov = (dbSeo || []).find((x) => x.path === c.path), ids = ov && ov.gallery_ids && ov.gallery_ids.length ? ov.gallery_ids : (c.galleryPhotoIds || []);
+  const chosen = ids.length ? pickGallery(ids, c.cat) : [];
   const list = chosen.length >= 4 ? chosen : catGallery(c.cat, c.galleryMax || 12);
   // Hero-slider: bij voorkeur de vaste lijst `heroPhotoIds` (minstens 2 gevonden), anders de eerste 6 van de categorie.
   const picked = photosById(c.heroPhotoIds);
@@ -33,7 +34,7 @@ export function landing(c) {
     <div class="pgrid">${LP.map((p) => `<a class="pc" href="${H(p.href)}">${img(p.file, (c.lang === 'nl' && p.altNl) || p.alt, { style: `object-position:${p.pos}` })}<p class="t-eyebrow acc k">${t.cats[p.cat] || CATS[p.cat]}</p><p class="tt">${esc(p.title)}</p></a>`).join('')}</div>
   </section>` : ''; };
   return {
-    path: c.path, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
+    path: c.path, landing: true, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, areaServed: c.areaServed, priceRange: c.priceRange },
       { '@context': 'https://schema.org', '@type': 'Service', name: c.serviceName, serviceType: c.serviceType, provider: { '@id': `${SITE.url}/#business` }, areaServed: c.areaServed, url, ...((c.prices || []).length ? { offers: c.prices.map(([n, p]) => ({ '@type': 'Offer', name: `${c.serviceType}, ${n}`, price: String(p.replace(/[^\d]/g, '')), priceCurrency: 'EUR' })) } : {}) },

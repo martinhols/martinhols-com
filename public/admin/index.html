@@ -260,7 +260,7 @@ async function publishSite(prefix=''){if(publishing)return;publishing=true;docum
 /* ---------- views ---------- */
 function head(title,main){return `<header class="top"><a class="brand" href="/admin"><img src="/img/martin-hols-avatar.jpg" alt=""><b>MartinHols.com</b><span class="badge">Admin · not public</span></a>
 <div class="notch n-tr">${main}</div><div><p class="eyebrow">Photo intake</p><h1>${title}</h1></div>
-<div class="tabs">${[['project','New project'],['single','Single photos'],['portfolio','Portfolio'],['site','Site images'],['dupes','Duplicates'],['seo','SEO']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</div></header><div class="msg ${S.err?'err':''}" id="msg" style="display:${S.msg?'block':'none'}">${esc(S.msg)}</div>`}
+<div class="tabs">${[['project','New project'],['single','Single photos'],['portfolio','Portfolio'],['site','Site images'],['dupes','Duplicates'],['pages','Page photos'],['seo','SEO']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</div></header><div class="msg ${S.err?'err':''}" id="msg" style="display:${S.msg?'block':'none'}">${esc(S.msg)}</div>`}
 const btnPub=(l,act)=>`<button class="btn" data-act="${act}">${l}<span class="ic">${I.ar}</span></button>`;
 const dHashU=u=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=9;c.height=8;const g=c.getContext('2d');g.drawImage(im,0,0,9,8);const d=g.getImageData(0,0,9,8).data,b=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=(y*9+x)*4,j=i+4;b.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1>d[j]*.3+d[j+1]*.6+d[j+2]*.1?1:0)}res(b)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=u});
 const hamU=(a,b)=>{let n=0;for(let i=0;i<64;i++)if(a[i]!==b[i])n++;return n};
@@ -293,7 +293,28 @@ async function vSeo(){const Q=S.sq||(S.sq={list:null,ov:{},f:''});
   const row={path:p,title:g('title'),description:g('description'),og_title:g('og_title'),noindex:g('noindex')===!!base.def.noindex?null:g('noindex'),updated_at:new Date().toISOString()};
   const r=await sb.from('seo_pages').upsert(row);if(r.error)return say(r.error.message,1);Q.ov[p]=row;say('Saved. Live after Publish site.');vSeo()});
  document.querySelectorAll('[data-sreset]').forEach(b=>b.onclick=async()=>{const p=b.dataset.sreset;const r=await sb.from('seo_pages').delete().eq('path',p);if(r.error)return say(r.error.message,1);delete Q.ov[p];say('Back to the suggestion. Live after Publish site.');vSeo()})}
-function show(){S.tab==='project'?vProject():S.tab==='single'?vSingle():S.tab==='site'?vSite():S.tab==='dupes'?vDupes():S.tab==='seo'?vSeo():S.tab==='cats'?vCats():vPortfolio();bind()}
+async function vPages(){const G=S.pgp||(S.pgp={list:null,ov:{},sel:null,ids:[],err:''});
+ if(!G.list){try{const rr=await fetch('/seo-pages.json?'+Date.now());G.list=(rr.ok?await rr.json():[]).filter(x=>x.landing&&x.lang!=='nl')}catch(e){G.list=[]}
+  const r=await sb.from('seo_pages').select('path,gallery_ids');if(r.error){G.err=/gallery_ids/.test(r.error.message)?'Run schema-10.sql in Supabase first (adds the photo choice per page).':r.error.message}else{G.err='';G.ov=Object.fromEntries(r.data.map(x=>[x.path,x.gallery_ids||[]]))}}
+ const cur=G.list.find(x=>x.path===G.sel),pool=S.all.filter(x=>x.portfolio&&!x.archived),byId=Object.fromEntries(S.all.map(x=>[x.id,x]));
+ const ids=G.ids.filter(i=>byId[i]);
+ app.innerHTML=head('Choose photos per landing page.',btnPub('Publish site','site'))+`<section class="panel"><p class="hint" style="font-size:18px">Pick which portfolio photos a landing page shows, in the order you want. Without a choice the page uses the automatic corporate selection. The Dutch and English page share one choice. Changes go live after Publish site.</p>${G.err?`<p class="hint" style="color:#E8730C;margin-top:12px">${esc(G.err)}</p>`:''}
+<div class="chips" style="margin-top:20px">${G.list.map(x=>`<button class="chip ${G.sel===x.path?'on':''}" data-pgp="${esc(x.path)}">${esc(x.path)}${(G.ov[x.path]||[]).length?' · '+G.ov[x.path].length:''}</button>`).join('')||'<span class="hint">No landing pages found.</span>'}</div>
+${cur?`<div style="margin-top:28px"><p class="eyebrow">Chosen · ${ids.length} (the page shows up to 32)</p>
+<div class="pgrid">${ids.map((i,n)=>`<div class="pt"><div class="im"><img class="imgc" src="${esc(byId[i].url)}" alt="" loading="lazy"><span class="cat">${n+1}</span></div><div class="row2"><button class="chip" data-pgl="${n}">←</button><button class="chip" data-pgr="${n}">→</button><button class="chip" data-pgx="${n}">Remove</button></div></div>`).join('')||'<p class="hint">Nothing chosen yet. Click photos below.</p>'}</div>
+<div class="row" style="margin-top:16px;gap:12px"><button class="btn p" data-pgs>Save</button><button class="chip" data-pgc>Use automatic selection</button></div>
+<p class="eyebrow" style="margin-top:32px">Portfolio photos · ${pool.length}</p><div class="pgrid">${pool.map(p=>`<div class="pt ${ids.includes(p.id)?'':'off'}"><div class="im" data-pga="${p.id}" style="cursor:pointer"><img class="imgc" src="${esc(p.url)}" alt="" loading="lazy"><span class="cat">${(p.categories||[]).map(k=>CN[k]).join(' · ')}</span></div><div class="row2"><div class="nm">${esc(p.event||p.file)}</div><div class="ev">${p.year||''}${ids.includes(p.id)?' · chosen':''}</div></div></div>`).join('')}</div></div>`:''}</section>`;
+ bind();
+ document.querySelectorAll('[data-pgp]').forEach(b=>b.onclick=()=>{G.sel=b.dataset.pgp;G.ids=[...(G.ov[G.sel]||[])];vPages()});
+ document.querySelectorAll('[data-pga]').forEach(b=>b.onclick=()=>{const i=b.dataset.pga;G.ids=G.ids.includes(i)?G.ids.filter(x=>x!==i):[...G.ids,i];const y=window.scrollY;vPages().then(()=>window.scrollTo(0,y))});
+ const mv=(n,d)=>{const a=[...G.ids],m=n+d;if(m<0||m>=a.length)return;[a[n],a[m]]=[a[m],a[n]];G.ids=a;vPages()};
+ document.querySelectorAll('[data-pgl]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgl,-1));
+ document.querySelectorAll('[data-pgr]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgr,1));
+ document.querySelectorAll('[data-pgx]').forEach(b=>b.onclick=()=>{G.ids=G.ids.filter((_,k)=>k!==+b.dataset.pgx);vPages()});
+ const save=async v=>{const paths=[cur.path,cur.pair].filter(Boolean);for(const p of paths){const r=await sb.from('seo_pages').upsert({path:p,gallery_ids:v,updated_at:new Date().toISOString()});if(r.error)return say(r.error.message,1);G.ov[p]=v||[]}markDirty();say(v?'Saved. Live after Publish site.':'Back to the automatic selection. Live after Publish site.');if(!v)G.ids=[];vPages()};
+ const sv=document.querySelector('[data-pgs]');if(sv)sv.onclick=()=>save(ids.length?ids:null);
+ const cl=document.querySelector('[data-pgc]');if(cl)cl.onclick=()=>save(null)}
+function show(){S.tab==='project'?vProject():S.tab==='single'?vSingle():S.tab==='site'?vSite():S.tab==='dupes'?vDupes():S.tab==='seo'?vSeo():S.tab==='pages'?vPages():S.tab==='cats'?vCats():vPortfolio();bind()}
 const fld=(id,l,v,ph='',extra='')=>`<div class="fd"><label class="lb" for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph)}" ${extra}></div>`;
 
 function vProject(){const P=S.proj||{categories:[]},ph=S.photos,c=checks(),done=c.filter(x=>x[0]).length,sel=ph.find(x=>x.id===S.sel),slot=k=>ph.find(x=>x.slot===k);
