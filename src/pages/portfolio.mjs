@@ -228,7 +228,7 @@ export const lightboxFor = (lang = 'en') => { const B = tr(lang).lb; return `
   </div>`; };
 export const lightbox = lightboxFor('en');
 
-const gallerySchema = (list, url, name, lang) => ({
+export const gallerySchema = (list, url, name, lang) => ({
   '@context': 'https://schema.org',
   '@type': 'ImageGallery', '@id': url + '#gallery', url, name, inLanguage: lang,
   author: { '@id': `${SITE.url}/#martin` }, creator: { '@id': `${SITE.url}/#martin` },

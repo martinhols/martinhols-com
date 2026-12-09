@@ -166,6 +166,7 @@ chk:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="current
 ar:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>',
 sp:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>'};
 let S={cp:{c:'festivals',f:'all',n:24},tab:'project',proj:null,photos:[],sel:null,projects:[],singles:[],ss:0,all:[],pf:{f:'all',c:null,n:20},msg:'',err:false,busy:''};
+if(/^#landing=/.test(location.hash))S.tab='pages';
 const cleanN=s=>s.replace(/\.[^.]+$/,'');
 const hook=()=>{try{return localStorage.getItem('deployHook')||''}catch(e){return''}};
 const getDirty=()=>{try{return +localStorage.getItem('dirtyN')||0}catch(e){return 0}};
@@ -206,14 +207,18 @@ const hamm=(a,c)=>{let v=BigInt('0x'+a)^BigInt('0x'+c),n=0;while(v){n+=Number(v&
 function findMeta(f,im){const m=getMeta(),k=metaKey(f.name);if(m[k])return m[k];let h;try{h=dHash(im)}catch(e){return null}let best=null,bd=65;Object.keys(m).forEach(q=>{if(q[0]!=='#')return;const d=hamm(h,q.slice(1));if(d<bd){bd=d;best=m[q]}});return best}
 function importMeta(txt){const a=JSON.parse(txt);if(!Array.isArray(a))throw new Error('Expected a list');const m=getMeta();a.forEach(x=>{if(x.hash)m['#'+x.hash]=x;if(x.original)m[metaKey(x.original)]=x});try{localStorage.setItem('photoMeta',JSON.stringify(m))}catch(e){}return a.length}
 const autoName=n=>{let t=cleanN(n).replace(/_/g,' '),y=(t.match(/(?:^|[^0-9])(20[12]\d)(?=[^0-9]|$)/)||t.match(/(?:TML|ML|DQ)(2[0-9])(?=[^0-9]|\s)/i)||[])[1];if(y&&y.length===2)y='20'+y;t=t.replace(/\b\d?TML\d*/gi,' tomorrowland ').replace(/\b(CR3|HQ|byMartinHols|MartinHols\d*|Martin[- ]?Hols\d*|TheArrows|The[- ]Arrows|Festivalphotographer|Photography|Photographer|Fotografie|6I4A\d+|MHR?\d*|\d{1,}|Festival|Photo|Portfolio)\b/gi,' ');let r=slug(t);if(y&&r&&!r.includes(y))r+='-'+y;return r||'photo'};
-async function uploadFiles(files,toProject){
+/* opt (optioneel, voor landingspagina's): conc = aantal foto's tegelijk, prefix = begin van de bestandsnaam, folder = map in de opslag, cats = categorieën als er geen zijn. */
+async function uploadFiles(files,toProject,opt={}){
  files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return[];
- if(toProject){if(!S.proj?.id){const ok=await saveProject(true);if(!ok)return}if(S.photos.length+files.length>24)return say('Up to 24 photos per project.',1)}
- const N=files.length,fails=[],added=[];let n=0;
- for(const f of files){n++;const at=(k,t)=>progress(((n-1)+k)/N*100,`Photo ${n} of ${N} · ${t}`);
+ if(toProject){if(!S.proj?.id){const ok=await saveProject(true);if(!ok)return[]}if(S.photos.length+files.length>24){say('Up to 24 photos per project.',1);return[]}}
+ const N=files.length,fails=[],added=[],conc=Math.max(1,Math.min(opt.conc||1,N)),names=new Set(S.all.map(x=>x.file)),ord=new Map();let started=0,finished=0;
+ const GENERIC=/^(img|dsc|dscf|dscn|mg|photo|image|p|pxl|screenshot)?$/;
+ const uniq=b=>{let f=b+'.jpg',k=2;while(names.has(f))f=b+'-'+(k++)+'.jpg';names.add(f);return f};
+ const one=async f=>{const n=++started;const at=(k,t)=>progress((conc>1?finished+k:(n-1)+k)/N*100,conc>1?`Uploading ${N} photos · ${finished} done · ${t}`:`Photo ${n} of ${N} · ${t}`);
   try{at(0,'reading '+f.name);const im=await loadImg(f);at(.1,'making the large version');const {b,w,h}=await enc(im,2400);
-   const MT=toProject?null:findMeta(f,im);const base=(MT&&MT.file&&slug(cleanN(MT.file)))||slug([toProject?S.proj.slug:'',autoName(f.name)].filter(Boolean).join('-'))||'photo';const file=base+'.jpg';
-   const path=`${toProject?S.proj.slug:'single'}/${Date.now()}-${file}`;
+   const MT=toProject?null:findMeta(f,im),an=autoName(f.name),own=GENERIC.test(an)?'':an;
+   const base=(MT&&MT.file&&slug(cleanN(MT.file)))||slug([toProject?S.proj.slug:(opt.prefix||''),own].filter(Boolean).join('-'))||(opt.prefix?slug(opt.prefix):'photo');const file=uniq(base);
+   const path=`${toProject?S.proj.slug:(opt.folder||'single')}/${Date.now()}${n}-${file}`;
    const put=async(p,blob,type)=>{const r=await sb.storage.from('photos').upload(p,blob,{contentType:type});if(r.error)throw r.error};
    at(.25,'making smaller versions');
    const jobs=[[path,b,'image/jpeg'],[path.replace(/\.jpg$/,'-s.jpg'),(await enc(im,800)).b,'image/jpeg']];
@@ -223,8 +228,12 @@ async function uploadFiles(files,toProject){
    const row={file,url,width:w,height:h,bytes:b.size,marked:false,portfolio:false,top:false};
    if(toProject){row.project_id=P.id;row.event=P.event_name||null;row.year=P.event_date?+P.event_date.slice(0,4):null;row.city=P.location||null;row.categories=P.categories||[];row.taken_on=P.event_date||null}
    if(MT){['alt','caption','event','year','city','taken_on'].forEach(k=>{if(MT[k]!=null&&MT[k]!=='')row[k]=MT[k]});if(Array.isArray(MT.categories))row.categories=MT.categories.filter(k=>CN[k]);if(Array.isArray(MT.subjects))row.subjects=MT.subjects;}
-   const{data,error}=await sb.from('photos').insert(row).select().single();if(error)throw error;S.all.push(data);added.push(data);markDirty();URL.revokeObjectURL(im.src)
-  }catch(e){fails.push(`${f.name}: ${e.message||e}`)}}
+   if(!(row.categories||[]).length&&(opt.cats||[]).length)row.categories=opt.cats;
+   const{data,error}=await sb.from('photos').insert(row).select().single();if(error)throw error;S.all.push(data);added.push(data);ord.set(data.id,n);markDirty();URL.revokeObjectURL(im.src)
+  }catch(e){fails.push(`${f.name}: ${e.message||e}`)}finally{finished++}};
+ const q=[...files];await Promise.all(Array.from({length:conc},async()=>{while(q.length)await one(q.shift())}));
+ /* Bij gelijktijdig uploaden in de volgorde van de gekozen bestanden zetten. */
+ added.sort((x,y)=>ord.get(x.id)-ord.get(y.id));
  S.photos=S.proj?S.all.filter(x=>x.project_id===S.proj.id):[];S.singles=S.all.filter(x=>!x.project_id);
  if(!S.sel&&S.photos[0])S.sel=S.photos[0].id;show();
  fails.length?say(`${N-fails.length} of ${N} uploaded. Failed: ${fails.join(' · ')}`,1):say(`${N} photo${N>1?'s':''} uploaded.`);return added}
@@ -293,64 +302,105 @@ async function vSeo(){const Q=S.sq||(S.sq={list:null,ov:{},f:''});
   const row={path:p,title:g('title'),description:g('description'),og_title:g('og_title'),noindex:g('noindex')===!!base.def.noindex?null:g('noindex'),updated_at:new Date().toISOString()};
   const r=await sb.from('seo_pages').upsert(row);if(r.error)return say(r.error.message,1);Q.ov[p]=row;say('Saved. Live after Publish site.');vSeo()});
  document.querySelectorAll('[data-sreset]').forEach(b=>b.onclick=async()=>{const p=b.dataset.sreset;const r=await sb.from('seo_pages').delete().eq('path',p);if(r.error)return say(r.error.message,1);delete Q.ov[p];say('Back to the suggestion. Live after Publish site.');vSeo()})}
-/* ---------- landing pages: eigen fotokeuze per pagina (seo_pages.gallery_ids, max LMAX) ---------- */
+/* ---------- landing pages: eigen fotokeuze per pagina (seo_pages.gallery_ids, max LMAX) ----------
+   Gebouwd voor veel pagina's: overzicht met zoeken en statusfilters, elk paginascherm heeft een eigen adres (/admin#landing=/pad). */
 const LMAX=40,LHERO=6;
 let THUMBS=null;
 async function loadThumbs(){if(THUMBS)return;try{const r=await fetch('/admin-thumbs.json?'+Date.now());THUMBS=r.ok?await r.json():{}}catch(e){THUMBS={}}}
 /* Kleine versie van een foto: eerst de kopie op de site zelf (CDN, geen Supabase-verkeer), anders de kleine versie in Supabase. */
 const thumbOf=p=>(THUMBS&&THUMBS[p.url])||String(p.url).replace(/\.jpg$/,'-s.jpg');
-const timg=p=>`<img class="imgc" src="${esc(thumbOf(p))}" data-full="${esc(p.url)}" alt="" loading="lazy" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full">`;
+const timg=p=>`<img class="imgc" src="${esc(thumbOf(p))}" data-full="${esc(p.url)}" alt="" loading="lazy" draggable="false" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full">`;
 const pgName=x=>String(x.title||x.path).replace(/\s*\|\s*Martin Hols.*$/,'');
-async function vPages(){const G=S.pgp||(S.pgp={list:null,ov:{},sel:null,ids:[],err:'',c:'',q:'',n:24});
+const pgSlug=x=>{const p=x.lang==='nl'?x.path:(x.pair||x.path);return slug(p.split('/').filter(Boolean).pop()||'landing')};
+const hasAlt=p=>!!(p&&(p.alt||'').trim());
+const lpHash=()=>{const m=location.hash.match(/^#landing=(.+)$/);return m?decodeURIComponent(m[1]):null};
+function openPage(path){const G=S.pgp,cur=G.list.find(x=>x.path===path||x.pair===path);if(!cur)return closePage();G.sel=cur.path;G.ids=G.ov[cur.path]||[];G.c=(cur&&cur.cat)||'';G.q='';G.n=24;G.src='all';G.altAll=false;if(lpHash()!==path&&lpHash()!==cur.pair)history.pushState(null,'','#landing='+encodeURIComponent(cur.path));window.scrollTo(0,0);vPages()}
+function closePage(){S.pgp.sel=null;if(location.hash)history.pushState(null,'',location.pathname);say('');vPages()}
+window.addEventListener('popstate',()=>{const p=lpHash();if(!S.pgp||!S.pgp.list){if(p){S.tab='pages';show()}return}if(p&&p!==S.pgp.sel){S.tab='pages';S.msg='';openPage(p)}else if(!p&&S.pgp.sel&&S.tab==='pages'){S.pgp.sel=null;vPages()}});
+async function vPages(){const G=S.pgp||(S.pgp={list:null,ov:{},sel:lpHash(),ids:[],err:'',c:'',q:'',n:24,src:'all',lq:'',lf:'all',altAll:false});
  if(!G.list){app.innerHTML=head('Photos per landing page.','')+'<section class="panel"><p class="hint" style="font-size:18px">Loading landing pages…</p></section>';
   await loadThumbs();
   try{const rr=await fetch('/seo-pages.json?'+Date.now());const all=rr.ok?await rr.json():[],paths=new Set(all.map(x=>x.path));
-   /* Eén knop per paar: de Engelse pagina, of een Nederlandse zonder Engelse tegenhanger. */
-   G.list=all.filter(x=>x.landing&&(x.lang!=='nl'||!x.pair||!paths.has(x.pair)))}catch(e){G.list=[]}
-  const r=await sb.from('seo_pages').select('path,gallery_ids');if(r.error){G.err=/gallery_ids/.test(r.error.message)?'Run schema-10.sql in Supabase first (adds the photo choice per page).':r.error.message}else{G.err='';G.ov=Object.fromEntries(r.data.map(x=>[x.path,x.gallery_ids||[]]))}}
- const byId=Object.fromEntries(S.all.map(x=>[x.id,x])),cur=G.list.find(x=>x.path===G.sel);
- const idsOf=x=>(G.ov[x.path]||[]).filter(i=>byId[i]);
- if(!cur){app.innerHTML=head('Photos per landing page.',btnPub('Publish site','site'))+`<section class="panel"><p class="hint" style="font-size:18px">Each landing page has its own photos: up to ${LMAX}, in the order you choose. The first ${LHERO} also rotate in the big hero at the top. The English and Dutch version of a page share one choice. A page without a choice shows the automatic portfolio selection. Changes go live after Publish site.</p>${G.err?`<p class="hint" style="color:#E8730C;margin-top:12px">${esc(G.err)}</p>`:''}</section>
-<section class="panel" style="margin-top:24px"><div class="pgrid">${G.list.map(x=>{const ids=idsOf(x);return `<div class="pt"><div class="im" data-pgp="${esc(x.path)}" style="cursor:pointer;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">${ids.slice(0,3).map(i=>`<div style="overflow:hidden">${timg(byId[i])}</div>`).join('')||'<div style="grid-column:1/-1;display:grid;place-items:center;color:var(--ink-muted);font:500 13px/16px var(--font-display)">Automatic selection</div>'}</div>
-<div><div class="nm">${esc(pgName(x))}</div><div class="ev">${esc(x.path)}${x.pair?' + '+esc(x.pair):''}</div></div>
-<span class="cnt">${ids.length} of ${LMAX} photos${ids.length?"":" · automatic now"}</span><button class="btn" data-pgp="${esc(x.path)}" style="justify-content:space-between;white-space:nowrap">Choose photos<span class="ic">${I.ar}</span></button></div>`}).join('')||'<p class="hint">No landing pages found. They appear here after the next Publish site.</p>'}</div></section>`;
-  bind();document.querySelectorAll('[data-pgp]').forEach(b=>b.onclick=()=>{G.sel=b.dataset.pgp;G.ids=idsOf(cur||G.list.find(x=>x.path===G.sel));G.c=G.list.find(x=>x.path===G.sel).cat||'';G.q='';G.n=24;window.scrollTo(0,0);vPages()});return}
- const ids=G.ids=G.ids.filter(i=>byId[i]),chosen=new Set(ids),q=G.q.toLowerCase();
- let pool=S.all.filter(x=>!x.archived&&(!G.c||(x.categories||[]).includes(G.c))&&(!q||[x.event,x.file,x.city,x.caption,x.year].join(' ').toLowerCase().includes(q)));
- pool.sort((a,b)=>(!!b.top-!!a.top)||(!!b.portfolio-!!a.portfolio)||(String(b.taken_on||b.created_at||'')>String(a.taken_on||a.created_at||'')?1:-1));
- const shown=pool.slice(0,G.n),full=ids.length>=LMAX;
- app.innerHTML=head(esc(pgName(cur))+'.',btnPub('Publish site','site'))+`<section class="panel"><div class="row" style="align-items:flex-end;gap:48px;flex-wrap:wrap"><div style="flex:1;min-width:300px"><button class="chip" data-pgback>← All landing pages</button><p class="eyebrow" style="margin-top:20px">${esc(cur.path)}${cur.pair?' + '+esc(cur.pair):''} · <a href="${esc(cur.path)}" target="_blank" rel="noopener" style="color:inherit">view page</a></p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">Photos on this page</h2><p class="hint" style="font-size:18px">Shown in this order. The first ${LHERO} also rotate in the hero at the top. Use the arrows to move a photo. Every change is saved right away and goes live after Publish site.</p></div>
-<div class="limit"><div class="big"><span>${ids.length} of ${LMAX}</span><small>${ids.length?'chosen':'automatic now'}</small></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,ids.length/LMAX*100)}%"></i></div></div></div>
+   /* Eén regel per paar: de Engelse pagina, of een Nederlandse zonder Engelse tegenhanger. */
+   G.list=all.filter(x=>x.landing&&(x.lang!=='nl'||!x.pair||!paths.has(x.pair))).sort((a,b)=>pgName(a).localeCompare(pgName(b)))}catch(e){G.list=[]}
+  const r=await sb.from('seo_pages').select('path,gallery_ids');if(r.error){G.err=/gallery_ids/.test(r.error.message)?'Run schema-10.sql in Supabase first (adds the photo choice per page).':r.error.message}else{G.err='';G.ov=Object.fromEntries(r.data.map(x=>[x.path,x.gallery_ids||[]]))}
+  if(G.sel){const c=G.list.find(x=>x.path===G.sel||x.pair===G.sel);if(c){G.sel=c.path;G.ids=G.ov[c.path]||[];G.c=c.cat||''}else G.sel=null}}
+ const byId=Object.fromEntries(S.all.map(x=>[x.id,x])),idsOf=x=>(G.ov[x.path]||[]).filter(i=>byId[i]);
+ /* Welke foto's staan al op andere landingspagina's (voor afwisseling tussen pagina's). */
+ const used={};G.list.forEach(x=>idsOf(x).forEach(i=>(used[i]=used[i]||[]).push(x.path)));
+ const cur=G.list.find(x=>x.path===G.sel);
+ if(!cur){
+  const st=x=>{const n=idsOf(x).length;return n===0?'none':n<LMAX?'part':'full'},altMiss=x=>idsOf(x).filter(i=>!hasAlt(byId[i])).length;
+  const F={all:['All',()=>true],none:['No photos yet',x=>st(x)==='none'],part:['Under '+LMAX,x=>st(x)==='part'],full:['Full',x=>st(x)==='full'],alt:['Alt text missing',x=>altMiss(x)>0]};
+  const lq=G.lq.toLowerCase(),L=G.list.filter(x=>F[G.lf][1](x)&&(!lq||(pgName(x)+' '+x.path+' '+(x.pair||'')).toLowerCase().includes(lq)));
+  app.innerHTML=head('Photos per landing page.',btnPub('Publish site','site'))+`<section class="panel"><div class="row" style="align-items:flex-end;gap:48px;flex-wrap:wrap"><div style="flex:1;min-width:300px"><p class="eyebrow">Landing pages · ${G.list.length}</p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">Choose up to ${LMAX} photos per page</h2><p class="hint" style="font-size:18px">Open a page to pick its photos or upload new ones. The first ${LHERO} also rotate in the hero at the top. The English and Dutch version share one choice. A page without a choice shows the automatic portfolio selection. New landing pages appear here by themselves once they are on the site. Changes go live after Publish site.</p></div>
+<div class="limit"><div class="big"><span>${G.list.filter(x=>st(x)==='full').length} of ${G.list.length}</span><small>pages full</small></div><div class="bar" style="margin-top:8px"><i style="width:${G.list.length?G.list.filter(x=>st(x)==='full').length/G.list.length*100:0}%"></i></div><p class="hint" style="margin-top:8px">${G.list.filter(x=>st(x)==='none').length} without photos yet.</p></div></div>
 ${G.err?`<p class="hint" style="color:#E8730C;margin-top:12px">${esc(G.err)}</p>`:''}
-<div class="pgrid">${ids.map((i,n)=>`<div class="pt"><div class="im">${timg(byId[i])}<span class="cat" style="left:10px;right:auto">${n+1}${n<LHERO?' · Hero':''}</span></div><div class="row2"><div style="min-width:0;flex:1"><div class="nm">${esc(byId[i].event||byId[i].file)}</div><div class="ev">${byId[i].year||''}${byId[i].portfolio?'':' · not in portfolio'}</div></div></div><div class="chips"><button class="chip" data-pgl="${n}" title="Move left" ${n?'':'disabled'}>←</button><button class="chip" data-pgr="${n}" title="Move right" ${n<ids.length-1?'':'disabled'}>→</button><button class="chip" data-pgx="${n}">Remove</button></div></div>`).join('')||'<p class="hint">No photos chosen yet, so the page shows the automatic selection. Click photos below or drop new ones here.</p>'}</div>
-<div style="margin-top:24px"><button class="drop" data-drop="page" ${full?'disabled':''}><span class="ic">${I.up}</span><b>Drop new photos for this page</b><span>${full?'The page is full. Remove a photo first.':`They are uploaded and added at the end. ${LMAX-ids.length} spots left. Finish their alt text later in Single photos.`}</span></button></div>
-${ids.length?'<div class="row" style="margin-top:20px;justify-content:flex-start;gap:12px"><button class="chip" data-pgc>Clear and use the automatic selection</button></div>':''}</section>
-<section class="panel" style="margin-top:24px"><p class="eyebrow">Add photos</p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">All photos</h2><p class="hint" style="font-size:18px">Click a photo to add it, click again to take it off. Top and portfolio photos first, then newest.</p>
-<div class="row" style="margin-top:20px;flex-wrap:wrap;gap:12px"><div class="chips"><button class="chip ${G.c?'':'on'}" data-pgcat="">All</button>${CATS.map(([k,l])=>`<button class="chip ${G.c===k?'on':''}" data-pgcat="${k}">${l}</button>`).join('')}</div><input id="pgq" placeholder="Search event, city, year…" value="${esc(G.q)}" style="height:44px;min-width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 14px;font:400 16px/24px var(--font-body)"></div>
-<div class="pgrid">${shown.map(p=>{const k=ids.indexOf(p.id);return `<div class="pt ${k<0&&full?'off':''}"><div class="im" data-pga="${p.id}" style="cursor:pointer;${k<0?'':'outline:3px solid var(--accent);outline-offset:2px'}" title="${k<0?'Click to add':'Chosen · click to take off'}">${timg(p)}${k<0?'':`<span class="cat" style="left:10px;right:auto">Chosen · ${k+1}</span>`}${p.top?`<span class="tp" style="top:auto;bottom:8px">${I.star}Top</span>`:''}</div><div class="row2"><div style="min-width:0;flex:1"><div class="nm">${esc(p.event||p.file)}</div><div class="ev">${p.year||''}${p.portfolio?' · portfolio':p.project_id?' · project':' · single photo'}</div></div></div></div>`}).join('')||'<p class="hint">No photos match.</p>'}</div>
-<div class="row" style="margin-top:28px;padding-top:20px;border-top:1px solid var(--line)"><span class="hint">Showing ${shown.length} of ${pool.length}</span>${pool.length>shown.length?'<button class="chip" data-pgmore>Show more</button>':''}</div></section>`;
+<div class="row" style="margin-top:24px;flex-wrap:wrap;gap:12px"><div class="chips">${Object.entries(F).map(([k,[l,f]])=>`<button class="chip ${G.lf===k?'on':''}" data-lpf="${k}">${l} · ${G.list.filter(f).length}</button>`).join('')}</div><input id="lpq" placeholder="Search pages…" value="${esc(G.lq)}" style="height:44px;min-width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 14px;font:400 16px/24px var(--font-body)"></div></section>
+<section class="panel" style="margin-top:24px;padding-top:16px;padding-bottom:16px">${L.map(x=>{const ids=idsOf(x),n=ids.length,am=altMiss(x);return `<div class="ar" style="align-items:center;flex-wrap:wrap"><div data-pgp="${esc(x.path)}" style="display:flex;gap:4px;cursor:pointer;flex:none">${ids.slice(0,LHERO).map(i=>`<span style="width:56px;height:56px;border-radius:8px;overflow:hidden;display:block;background:var(--surface-raised)">${timg(byId[i])}</span>`).join('')||'<span style="width:56px;height:56px;border-radius:8px;border:2px dashed var(--line-strong);display:block"></span>'}</div>
+<div style="flex:1;min-width:220px"><div class="nm" style="font:500 17px/22px var(--font-display)">${esc(pgName(x))}</div><div class="hint">${esc(x.path)}${x.pair?' + '+esc(x.pair):''}${x.cat?' · '+esc(CN[x.cat]||x.cat):''}</div></div>
+<div style="width:180px"><div class="row"><span class="cnt">${n?n+' of '+LMAX:'Automatic'}</span>${am?`<span class="cnt warn">${am} alt missing</span>`:''}</div><div class="bar" style="margin-top:6px"><i style="width:${n/LMAX*100}%"></i></div></div>
+<button class="btn" data-pgp="${esc(x.path)}" style="white-space:nowrap">Choose photos<span class="ic">${I.ar}</span></button></div>`}).join('')||`<p class="hint">${G.list.length?'No pages match.':'No landing pages found. They appear here after the next Publish site.'}</p>`}</section>`;
+  bind();
+  document.querySelectorAll('[data-pgp]').forEach(b=>b.onclick=()=>openPage(b.dataset.pgp));
+  document.querySelectorAll('[data-lpf]').forEach(b=>b.onclick=()=>{G.lf=b.dataset.lpf;vPages()});
+  const lqi=$('#lpq');if(lqi)lqi.oninput=e=>{G.lq=e.target.value;const c=e.target.selectionStart;vPages().then(()=>{const i=$('#lpq');i.focus();i.setSelectionRange(c,c)})};
+  return}
+ const ids=G.ids=G.ids.filter(i=>byId[i]),chosen=new Set(ids),q=G.q.toLowerCase(),full=ids.length>=LMAX,elsewhere=i=>(used[i]||[]).filter(p=>p!==cur.path);
+ const SRC={all:'All photos',free:'Not on another page',portfolio:'Portfolio',page:'Uploaded for this page'},folder='landing/'+pgSlug(cur);
+ let pool=S.all.filter(x=>!x.archived&&(!G.c||(x.categories||[]).includes(G.c))&&(!q||[x.event,x.file,x.city,x.caption,x.year,x.alt].join(' ').toLowerCase().includes(q))
+  &&(G.src==='all'||(G.src==='free'&&!elsewhere(x.id).length)||(G.src==='portfolio'&&x.portfolio)||(G.src==='page'&&String(x.url).includes('/'+folder+'/'))));
+ pool.sort((a,b)=>(!!b.top-!!a.top)||(!!b.portfolio-!!a.portfolio)||(String(b.taken_on||b.created_at||'')>String(a.taken_on||a.created_at||'')?1:-1));
+ const shown=pool.slice(0,G.n),noAlt=ids.filter(i=>!hasAlt(byId[i])),altList=G.altAll?ids:noAlt;
+ const views=[[cur.path,cur.lang==='nl'?'NL':'EN'],...(cur.pair?[[cur.pair,cur.lang==='nl'?'EN':'NL']]:[])];
+ app.innerHTML=head(esc(pgName(cur))+'.',btnPub('Publish site','site'))+`<section class="panel"><div class="row" style="align-items:flex-end;gap:48px;flex-wrap:wrap"><div style="flex:1;min-width:300px"><button class="chip" data-pgback>← All landing pages</button><p class="eyebrow" style="margin-top:20px">${esc(cur.path)}${cur.pair?' + '+esc(cur.pair):''} · view ${views.map(([p,l])=>`<a href="${esc(p)}" target="_blank" rel="noopener" style="color:inherit">${l}</a>`).join(' / ')}</p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">Photos on this page</h2><p class="hint" style="font-size:18px">Drag a photo to change the order, or use the buttons. The first ${LHERO} also rotate in the hero at the top. Every change is saved right away and goes live after Publish site.</p></div>
+<div class="limit"><div class="big"><span>${ids.length} of ${LMAX}</span><small>${ids.length?'chosen':'automatic now'}</small></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,ids.length/LMAX*100)}%"></i></div><p class="hint" style="margin-top:8px">${ids.length?(noAlt.length?`<span class="warn">${noAlt.length} without alt text</span>`:'All have alt text'):'Nothing chosen yet'}</p></div></div>
+${G.err?`<p class="hint" style="color:#E8730C;margin-top:12px">${esc(G.err)}</p>`:''}
+<div class="row" style="margin-top:20px;justify-content:flex-start;gap:12px;flex-wrap:wrap">${full?'':`<button class="btn" data-pgfill title="Adds the best ${CN[cur.cat]||''} photos that are not on other landing pages yet">${ids.length?'Fill up to '+LMAX:'Start with '+LMAX+' suggestions'}<span class="ic">${I.sp}</span></button>`}${ids.length?'<button class="chip" data-pgc>Clear all</button>':''}</div>
+<div class="pgrid" id="pgchosen">${ids.map((i,n)=>{const p=byId[i],o=elsewhere(i).length;return `<div class="pt" draggable="true" data-pgd="${n}" style="cursor:grab"><div class="im">${timg(p)}<span class="cat" style="left:10px;right:auto">${n+1}${n<LHERO?' · Hero':''}</span>${o?`<span class="cat" title="${esc(elsewhere(i).join(', '))}">on ${o} other page${o>1?'s':''}</span>`:''}<span class="st ${hasAlt(p)?'ok':'no'}" style="position:absolute;right:10px;bottom:10px;box-shadow:0 0 0 2px var(--scrim)" title="${hasAlt(p)?'Alt text done':'Alt text missing'}"></span></div><div class="row2"><div style="min-width:0;flex:1"><div class="nm">${esc(p.event||p.file)}</div><div class="ev">${p.year||''}${p.portfolio?'':' · not in portfolio'}</div></div></div><div class="chips"><button class="chip" data-pgf="${n}" title="Move to the front" ${n?'':'disabled'}>⇤</button><button class="chip" data-pgl="${n}" title="Move left" ${n?'':'disabled'}>←</button><button class="chip" data-pgr="${n}" title="Move right" ${n<ids.length-1?'':'disabled'}>→</button><button class="chip" data-pgx="${n}">Remove</button></div></div>`}).join('')||'<p class="hint">No photos chosen yet, so the page shows the automatic selection. Start with suggestions, click photos below, or drop new ones here.</p>'}</div>
+<div style="margin-top:24px"><button class="drop" data-drop="page" ${full?'disabled':''}><span class="ic">${I.up}</span><b>Drop new photos for this page</b><span>${full?'The page is full. Remove a photo first.':`Up to ${LMAX-ids.length} at once. They are added at the end, with file names starting with “${esc(pgSlug(cur))}”.`}</span></button></div></section>
+${ids.length?`<section class="panel" style="margin-top:24px"><div class="row" style="flex-wrap:wrap;gap:12px"><div><p class="eyebrow">Alt text · ${ids.length-noAlt.length} of ${ids.length} done</p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">Describe the photos for search</h2></div><div class="chips">${noAlt.length?'<button class="sg" data-pgsug>'+I.sp+'Suggest for all missing</button>':''}<button class="chip ${G.altAll?'on':''}" data-pgalt>${G.altAll?'Show missing only':'Show all '+ids.length}</button></div></div><p class="hint" style="font-size:18px;margin-top:8px">Google uses alt text to understand the photos on this page. Describe what you see; the Dutch version is used on the Dutch page. Saved when you leave a field.</p>
+${altList.map(i=>{const p=byId[i];return `<div class="ar"><div class="t">${timg(p)}</div><div style="flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px"><div class="fd"><div class="row"><span class="lb">Alt text</span><span class="cnt">${(p.alt||'').length} / 125</span></div><textarea data-alt="${p.id}" maxlength="125" style="min-height:64px" placeholder="Describe what you see.">${esc(p.alt||'')}</textarea></div><div class="fd"><span class="lb">Dutch alt text</span><textarea data-altnl="${p.id}" maxlength="125" lang="nl" style="min-height:64px" placeholder="Beschrijf wat je ziet, in het Nederlands.">${esc(p.alt_nl||'')}</textarea></div></div></div>`}).join('')||'<p class="hint" style="margin-top:12px">All chosen photos have alt text.</p>'}</section>`:''}
+<section class="panel" style="margin-top:24px"><p class="eyebrow">Add photos</p><h2 style="font:400 30px/38px var(--font-display);margin:8px 0">All photos</h2><p class="hint" style="font-size:18px">Click a photo to add it, click again to take it off. Top and portfolio photos first, then newest. “On another page” helps you keep landing pages different from each other.</p>
+<div class="row" style="margin-top:20px;flex-wrap:wrap;gap:12px"><div class="chips"><button class="chip ${G.c?'':'on'}" data-pgcat="">All categories</button>${CATS.map(([k,l])=>`<button class="chip ${G.c===k?'on':''}" data-pgcat="${k}">${l}</button>`).join('')}</div><input id="pgq" placeholder="Search event, city, year…" value="${esc(G.q)}" style="height:44px;min-width:260px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 14px;font:400 16px/24px var(--font-body)"></div>
+<div class="chips" style="margin-top:12px">${Object.entries(SRC).map(([k,l])=>`<button class="chip ${G.src===k?'on':''}" data-pgsrc="${k}">${l}</button>`).join('')}</div>
+<div class="pgrid">${shown.map(p=>{const k=ids.indexOf(p.id),o=elsewhere(p.id).length;return `<div class="pt ${k<0&&full?'off':''}"><div class="im" data-pga="${p.id}" style="cursor:pointer;${k<0?'':'outline:3px solid var(--accent);outline-offset:2px'}" title="${k<0?'Click to add':'Chosen · click to take off'}">${timg(p)}${k<0?'':`<span class="cat" style="left:10px;right:auto">Chosen · ${k+1}</span>`}${o?`<span class="cat" title="${esc(elsewhere(p.id).join(', '))}">on ${o} other page${o>1?'s':''}</span>`:''}${p.top?`<span class="tp" style="top:auto;bottom:8px">${I.star}Top</span>`:''}</div><div class="row2"><div style="min-width:0;flex:1"><div class="nm">${esc(p.event||p.file)}</div><div class="ev">${p.year||''}${p.portfolio?' · portfolio':p.project_id?' · project':' · single photo'}</div></div></div></div>`}).join('')||'<p class="hint">No photos match.</p>'}</div>
+<div class="row" style="margin-top:28px;padding-top:20px;border-top:1px solid var(--line)"><span class="hint" data-pgcount>Showing ${shown.length} of ${pool.length}</span>${pool.length>shown.length?'<button class="chip" data-pgmore>Show more</button>':''}</div></section>`;
  bind();
  const keep=async f=>{const y=window.scrollY;await f();window.scrollTo(0,y)};
  const save=async v=>{const paths=[cur.path,cur.pair].filter(Boolean),val=v.length?v:null;for(const p of paths){const r=await sb.from('seo_pages').upsert({path:p,gallery_ids:val,updated_at:new Date().toISOString()});if(r.error){say(r.error.message,1);return false}G.ov[p]=v}G.ids=[...v];markDirty();return true};
  const set=async(v,m)=>{if(await save(v)){say(m||'Saved. Live after Publish site.');await keep(vPages)}};
- $('[data-pgback]').onclick=()=>{G.sel=null;say('');vPages()};
+ $('[data-pgback]').onclick=()=>closePage();
  document.querySelectorAll('[data-pga]').forEach(b=>b.onclick=()=>{const i=b.dataset.pga;if(chosen.has(i))return set(ids.filter(x=>x!==i));if(full)return say('This page holds '+LMAX+' photos. Remove one first.',1);set([...ids,i])});
- const mv=(n,d)=>{const a=[...ids],m=n+d;if(m<0||m>=a.length)return;[a[n],a[m]]=[a[m],a[n]];set(a)};
- document.querySelectorAll('[data-pgl]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgl,-1));
- document.querySelectorAll('[data-pgr]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgr,1));
+ const mv=(n,m)=>{if(m<0||m>=ids.length||m===n)return;const a=[...ids],[x]=a.splice(n,1);a.splice(m,0,x);set(a)};
+ document.querySelectorAll('[data-pgf]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgf,0));
+ document.querySelectorAll('[data-pgl]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgl,+b.dataset.pgl-1));
+ document.querySelectorAll('[data-pgr]').forEach(b=>b.onclick=()=>mv(+b.dataset.pgr,+b.dataset.pgr+1));
  document.querySelectorAll('[data-pgx]').forEach(b=>b.onclick=()=>set(ids.filter((_,k)=>k!==+b.dataset.pgx)));
+ /* Slepen om de volgorde te veranderen. */
+ let dragN=null;document.querySelectorAll('[data-pgd]').forEach(t=>{t.ondragstart=e=>{dragN=+t.dataset.pgd;e.dataTransfer.effectAllowed='move';t.style.opacity='.4'};t.ondragend=()=>{t.style.opacity=''};t.ondragover=e=>{e.preventDefault();t.style.outline='2px dashed var(--accent)'};t.ondragleave=()=>{t.style.outline=''};t.ondrop=e=>{e.preventDefault();t.style.outline='';if(dragN!==null)mv(dragN,+t.dataset.pgd);dragN=null}});
  const cl=$('[data-pgc]');if(cl)cl.onclick=()=>{if(confirm('Remove all '+ids.length+' chosen photos from this page? The page then shows the automatic selection again. The photos themselves stay.'))set([],'Back to the automatic selection. Live after Publish site.')};
+ /* Voorstel: beste foto's uit de categorie van de pagina, eerst die nog op geen andere landingspagina staan, hooguit 4 per event. */
+ const fl=$('[data-pgfill]');if(fl)fl.onclick=()=>{const c=S.all.filter(x=>!x.archived&&!chosen.has(x.id)&&(!cur.cat||(x.categories||[]).includes(cur.cat)));
+  c.sort((a,b)=>(!elsewhere(b.id).length-!elsewhere(a.id).length)||(!!b.top-!!a.top)||(!!b.portfolio-!!a.portfolio)||(hasAlt(b)-hasAlt(a))||(String(b.taken_on||b.created_at||'')>String(a.taken_on||a.created_at||'')?1:-1));
+  const per={},out=[...ids],ev=x=>String(x.event||x.project_id||x.id).toLowerCase();ids.forEach(i=>{const k=ev(byId[i]);per[k]=(per[k]||0)+1});
+  for(const pass of [4,Infinity])for(const x of c){if(out.length>=LMAX)break;if(out.includes(x.id))continue;const k=ev(x);if((per[k]||0)>=pass)continue;per[k]=(per[k]||0)+1;out.push(x.id)}
+  const added=out.length-ids.length;if(!added)return say('No more '+(CN[cur.cat]||'')+' photos to suggest. Upload new ones or pick from another category.',1);
+  set(out,added+' photos added. Check the order and swap any you don’t like. Live after Publish site.')};
+ const sugL=p=>{const e=[p.event,p.year].filter(Boolean).join(' '),w={festivals:'crowd and stage at a festival',corporate:'speaker and audience at a corporate event',sport:'action at a sports event','shows-music':'artist on stage during a show'}[(p.categories||[])[0]]||'moment from the event';return `${e?e+': ':''}${w}${p.city?' in '+p.city.split(',')[0]:''}`.slice(0,125)};
+ const sg=$('[data-pgsug]');if(sg)sg.onclick=async()=>{try{for(const i of noAlt)await dbPhoto(i,{alt:sugL(byId[i])});say('Suggestions filled in. Check and improve them where you can.');keep(vPages)}catch(x){say(x.message,1)}};
+ const ta=$('[data-pgalt]');if(ta)ta.onclick=()=>{G.altAll=!G.altAll;keep(vPages)};
  document.querySelectorAll('[data-pgcat]').forEach(b=>b.onclick=()=>{G.c=b.dataset.pgcat;G.n=24;keep(vPages)});
+ document.querySelectorAll('[data-pgsrc]').forEach(b=>b.onclick=()=>{G.src=b.dataset.pgsrc;G.n=24;keep(vPages)});
  const qi=$('#pgq');if(qi)qi.oninput=e=>{G.q=e.target.value;G.n=24;const c=e.target.selectionStart;keep(vPages).then(()=>{const i=$('#pgq');i.focus();i.setSelectionRange(c,c)})};
- const mo=$('[data-pgmore]');if(mo)mo.onclick=()=>{G.n+=24;keep(vPages)}}
-/* Nieuwe foto's voor een landingspagina: uploaden als losse foto en meteen achteraan in de keuze zetten. */
+ const mo=$('[data-pgmore]');if(mo)mo.onclick=()=>{G.n+=48;keep(vPages)}}
+/* Nieuwe foto's voor een landingspagina: 3 tegelijk uploaden, bestandsnaam met het zoekwoord van de pagina, en meteen achteraan in de keuze. */
 async function pageUpload(files){const G=S.pgp,cur=G&&G.list&&G.list.find(x=>x.path===G.sel);if(!cur)return;
  files=[...files].filter(f=>f.type.startsWith('image/'));const left=LMAX-G.ids.length;if(!files.length)return;if(files.length>left)return say(`This page has ${left} spot${left===1?'':'s'} left. Drop fewer photos or remove some first.`,1);
- const added=await uploadFiles(files,false);if(!added||!added.length)return;
- if(cur.cat)for(const x of added)if(!(x.categories||[]).length)try{await dbPhoto(x.id,{categories:[cur.cat]})}catch(e){}
+ const added=await uploadFiles(files,false,{conc:3,prefix:pgSlug(cur),folder:'landing/'+pgSlug(cur),cats:cur.cat?[cur.cat]:[]});if(!added||!added.length)return;
  const v=[...G.ids,...added.map(x=>x.id)].slice(0,LMAX),paths=[cur.path,cur.pair].filter(Boolean);
  for(const p of paths){const r=await sb.from('seo_pages').upsert({path:p,gallery_ids:v,updated_at:new Date().toISOString()});if(r.error)return say('Uploaded, but not added to the page: '+r.error.message,1);G.ov[p]=v}
- G.ids=v;markDirty();await vPages();say(`${added.length} photo${added.length>1?'s':''} uploaded and added to this page. Add alt text in Single photos. Live after Publish site.`)}
+ G.ids=v;markDirty();await vPages();say(`${added.length} photo${added.length>1?'s':''} uploaded and added to this page. Add their alt text below. Live after Publish site.`)}
 function show(){S.tab==='project'?vProject():S.tab==='single'?vSingle():S.tab==='site'?vSite():S.tab==='dupes'?vDupes():S.tab==='seo'?vSeo():S.tab==='pages'?vPages():S.tab==='cats'?vCats():vPortfolio();bind()}
 const fld=(id,l,v,ph='',extra='')=>`<div class="fd"><label class="lb" for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph)}" ${extra}></div>`;
 
@@ -464,7 +514,7 @@ function readSingle(){const p=cur();if(!p)return null;const o={};document.queryS
 function bind(){
  document.querySelectorAll('.im[data-focus]').forEach(b=>{const i=b.querySelector('img');(i.complete?placeDot(b):i.addEventListener('load',()=>placeDot(b)));b.onclick=async e=>{if(e.target.closest('.fclr'))return;try{const x=S.all.find(p=>p.id===b.dataset.focus),f=fpos(x,b),r=b.getBoundingClientRect(),fx=Math.round(Math.min(100,Math.max(0,(e.clientX-r.left+f.ox)/f.dw*100))),fy=Math.round(Math.min(100,Math.max(0,(e.clientY-r.top+f.oy)/f.dh*100)));await dbPhoto(x.id,{focus_x:fx,focus_y:fy});document.querySelectorAll('.im[data-focus="'+x.id+'"]').forEach(placeDot);say('')}catch(x){say(x.message,1)}}});
  document.querySelectorAll('[data-fclr]').forEach(c=>c.onclick=async e=>{e.stopPropagation();try{await dbPhoto(c.dataset.fclr,{focus_x:null,focus_y:null});document.querySelectorAll('.im[data-focus="'+c.dataset.fclr+'"]').forEach(placeDot);say('')}catch(x){say(x.message,1)}});
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{if(S.tab==='project')readForm();S.tab=b.dataset.tab;S.pe=null;S.msg='';await loadAll();show()});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{if(S.tab==='project')readForm();S.tab=b.dataset.tab;if(S.pgp)S.pgp.sel=null;if(location.hash)history.replaceState(null,'',location.pathname);S.pe=null;S.msg='';await loadAll();show()});
  document.querySelectorAll('[data-drop]').forEach(d=>{const t=d.dataset.drop;d.onclick=()=>{$('#fileIn').dataset.t=t;$('#fileIn').click()};d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');t==='page'?pageUpload(e.dataTransfer.files):uploadFiles(e.dataTransfer.files,t==='project')}});
  const sum=$('#f-sum');if(sum)sum.oninput=()=>$('#f-cnt').textContent=sum.value.length+' / 200';const sumNl=$('#f-sum-nl');if(sumNl)sumNl.oninput=()=>$('#f-cnt-nl').textContent=sumNl.value.length+' / 200';
  const op=$('#f-open');if(op)op.onchange=async()=>{S.proj=S.projects.find(x=>x.id===op.value)||null;S.photos=S.proj?S.all.filter(x=>x.project_id===S.proj.id):[];S.sel=S.photos[0]?.id;show()};

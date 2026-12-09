@@ -2,7 +2,7 @@
 // Volgorde: hero, klanten, portfolio van één categorie, FAQ, over mij, prijstabel, laatste projecten, offerteformulier.
 import { SITE } from './site.mjs';
 import { esc, img, header, footer, turnstile, ARROW, ARROW16, ICONS } from './layout.mjs';
-import { tileFor, lightboxFor, catGallery, pickGallery } from './pages/portfolio.mjs';
+import { tileFor, lightboxFor, catGallery, pickGallery, gallerySchema } from './pages/portfolio.mjs';
 import { PROJECTS, CATS } from './pages/projects.mjs';
 import { photosById, dbSeo } from './data.mjs';
 import { tr, lk } from './i18n.mjs';
@@ -42,6 +42,8 @@ export function landing(c) {
       { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, address: SITE.schemaAddress, areaServed: c.areaServed, priceRange: c.priceRange },
       { '@context': 'https://schema.org', '@type': 'Service', name: c.serviceName, serviceType: c.serviceType, provider: { '@id': `${SITE.url}/#business` }, areaServed: c.areaServed, url, ...((c.prices || []).length ? { offers: c.prices.map(([n, p]) => ({ '@type': 'Offer', name: `${c.serviceType}, ${n}`, price: String(p.replace(/[^\d]/g, '')), priceCurrency: 'EUR' })) } : {}) },
       ...(c.person ? [{ '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE.url}/#martin`, name: SITE.person, jobTitle: c.person.jobTitle, url: SITE.url + '/', email: SITE.email, telephone: SITE.phone, award: `${SITE.award} 2025`, knowsAbout: c.person.knowsAbout, areaServed: c.areaServed[c.areaServed.length - 1] }] : []),
+      // Beeld-SEO: de foto's van deze pagina als ImageGallery (maker, credit, bijschrift), zoals op de portfoliopagina's.
+      gallerySchema(list, url, c.lang === 'nl' ? `Foto's: ${c.crumb}, Martin Hols` : `Photos: ${c.crumb}, Martin Hols`, c.lang || 'en'),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + (c.lang === 'nl' ? '/nl' : '/') }, { '@type': 'ListItem', position: 2, name: c.crumb, item: url }] },
     ],
