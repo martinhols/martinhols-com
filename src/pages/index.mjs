@@ -88,7 +88,7 @@ const make = (lang) => {
           sameAs: [SITE.instagram],
           description: X.bizDesc,
           image: `${SITE.url}/img/tomorrowland-mainstage-fireworks.jpg`,
-          email: SITE.email, telephone: SITE.phone,
+          email: SITE.email, telephone: SITE.phone, address: SITE.schemaAddress,
           areaServed: ['Netherlands', 'Europe', 'Worldwide'],
           knowsAbout: X.knows,
           founder: { '@id': `${SITE.url}/#martin` },

@@ -146,10 +146,12 @@ const detailPage = {
 };
 
 
+// Titel maximaal 60 tekens (anders kapt Google hem af): eerst met klant, dan zonder klant, dan met de korte projecttitel.
+const fitTitle = (f, e, c, t) => { let s = f(e, c); if (s.length > 60) s = f(e, ''); if (s.length > 60 && t) s = f(t, ''); return s; };
 // Detailpagina's uit de database (Supabase). Nederlands: summary_nl en faq_nl; ontbreken die, dan een nette Nederlandse standaardzin.
 const DTX = {
-  en: { project: 'Project', summary: 'Project summary', client: 'Client', event: 'Event', location: 'Location', date: 'Date', photos: 'Photos', questions: 'Questions about this project', title: (e, c) => `${e} event photography${c ? ` for ${c}` : ''} | Martin Hols`, sum: (e, c) => `Martin Hols was the event photographer at ${e}${c ? `, commissioned by ${c}` : ''}.`, work: (t) => `${t} event photography`, crumb: 'Projects' },
-  nl: { project: 'Project', summary: 'Projectsamenvatting', client: 'Opdrachtgever', event: 'Event', location: 'Locatie', date: 'Datum', photos: 'Foto’s', questions: 'Vragen over dit project', title: (e, c) => `${e} eventfotografie${c ? ` voor ${c}` : ''} | Martin Hols`, sum: (e, c) => `Martin Hols was eventfotograaf bij ${e}${c ? `, in opdracht van ${c}` : ''}.`, work: (t) => `${t}, eventfotografie`, crumb: 'Projecten' },
+  en: { project: 'Project', summary: 'Project summary', client: 'Client', event: 'Event', location: 'Location', date: 'Date', photos: 'Photos', questions: 'Questions about this project', title: (e, c, t) => fitTitle((x, cl) => `${x} event photography${cl ? ` for ${cl}` : ''} | Martin Hols`, e, c, t), sum: (e, c) => `Martin Hols was the event photographer at ${e}${c ? `, commissioned by ${c}` : ''}.`, work: (t) => `${t} event photography`, crumb: 'Projects' },
+  nl: { project: 'Project', summary: 'Projectsamenvatting', client: 'Opdrachtgever', event: 'Event', location: 'Locatie', date: 'Datum', photos: 'Foto’s', questions: 'Vragen over dit project', title: (e, c, t) => fitTitle((x, cl) => `${x} eventfotografie${cl ? ` voor ${cl}` : ''} | Martin Hols`, e, c, t), sum: (e, c) => `Martin Hols was eventfotograaf bij ${e}${c ? `, in opdracht van ${c}` : ''}.`, work: (t) => `${t}, eventfotografie`, crumb: 'Projecten' },
 };
 // Plaatsnamen in het Nederlands (de database bewaart ze in het Engels).
 const placeNl = (s) => String(s || '').replace(/,?\s*(The|the) Netherlands$/, ', Nederland').replace(/^, /, '').replace(/,\s*USA$/, ', Verenigde Staten').replace(/,\s*Belgium$/, ', België');
@@ -183,7 +185,7 @@ const dbDetail = (p, lang) => {
   const sum = (nl ? d.summary_nl : d.summary) || X.sum(ev, d.client);
   const path = L(`/projects/${d.slug}`);
   return {
-    path, lang, title: X.title(ev, d.client), description: sum.slice(0, 200), ogImage: d.hero_url,
+    path, lang, title: X.title(ev, d.client, d.title), description: sum.slice(0, 200), ogImage: d.hero_url,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'CreativeWork', name: X.work(d.title), url: `${SITE.url}${path}`, inLanguage: lang, creator: { '@id': `${SITE.url}/#martin` }, about: { '@type': 'Event', name: ev, ...(d.location ? { location: loc } : {}), ...(d.event_date ? { startDate: d.event_date } : {}) }, image: [d.hero_url, ...gal].map((u) => (u.startsWith('/') ? SITE.url + u : /^https?:/.test(siteUrl(u)) ? siteUrl(u) : SITE.url + siteUrl(u))) },
       ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
