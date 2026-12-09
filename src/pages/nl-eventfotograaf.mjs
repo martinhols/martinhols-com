@@ -25,7 +25,7 @@ export const page = landing({
     { eyebrow: 'Soorten events', title: 'Wat ik fotografeer', html: `
       <ul>
         <li><b>Festivals:</b> meerdere podia, dag en nacht, van de eerste act tot de laatste pyro-finale. Ik plan mijn positie op de showcues, zodat vuurwerk, vlammen en confetti op het juiste moment in beeld staan.</li>
-        <li><b>Zakelijke events:</b> conferenties, awardshows en merkactivaties waar het beeld bij het merk moet passen.</li>
+        <li><b>Zakelijke events:</b> <a href="/nl/congresfotograaf">congressen</a>, awardshows en merkactivaties waar het beeld bij het merk moet passen.</li>
         <li><b>Sport en shows:</b> van een F1-weekend tot een stadionconcert, waar één moment alles is.</li>
       </ul>` },
     { eyebrow: 'Levering', title: 'Snel leveren', html: `
