@@ -7,8 +7,8 @@ export const page = landing({
   title: 'Congresfotograaf | Martin Hols, congresfotografie',
   description: 'Congresfotograaf in Nederland: sprekers, publiek en netwerken in één consistente set. Belangrijkste beelden direct na afloop, beeldrechten inbegrepen, vaste prijzen.',
   cat: 'corporate', catName: 'Corporate',
-  galleryMax: 32, // aantal foto's in de galerij
-  galleryPhotoIds: [], // eigen keuze uit het portfolio (photos.id, in volgorde); leeg = corporate-selectie
+  galleryMax: 32, // aantal foto's in de automatische galerij (zonder eigen keuze)
+  galleryPhotoIds: [], // vaste keuze in de code (photos.id, in volgorde); een keuze in de admin (Landing pages) gaat voor. Leeg = corporate-selectie
   hero: { file: 'portfolio/corporate-event-circular-auditorium.jpg', pos: '50% 45%', alt: 'Congres in een rond auditorium onder een plafond van trussen' },
   heroPhotoIds: CONF_HERO,
   eyebrow: 'Congressen', eyebrow2: 'Nederland en buitenland',

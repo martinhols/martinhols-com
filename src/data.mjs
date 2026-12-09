@@ -84,7 +84,9 @@ export async function prepareData(dist) {
   for (const d of dbProjects) { const n = NL.projects[d.slug] || {}; if (!d.summary_nl && n.summary) d.summary_nl = n.summary; if (!(Array.isArray(d.faq_nl) && d.faq_nl.length) && n.faq) d.faq_nl = n.faq; }
   for (const x of dbPhotos) if (!x.alt_nl && NL.photos[x.id]) x.alt_nl = NL.photos[x.id];
   const pub = new Set(dbProjects.map((p) => p.id));
-  dbPhotos = dbPhotos.filter((x) => x.portfolio || x.home_hero || x.cat_header || (x.project_id && pub.has(x.project_id)));
+  // Foto's die je in de admin voor een landingspagina kiest, ook als ze niet in het portfolio of een project staan (bv. net geüpload).
+  const onLanding = new Set(dbSeo.flatMap((x) => x.gallery_ids || []));
+  dbPhotos = dbPhotos.filter((x) => x.portfolio || x.home_hero || x.cat_header || onLanding.has(x.id) || (x.project_id && pub.has(x.project_id)));
   const dims = Object.fromEntries(dbPhotos.map((x) => [x.url, [x.width, x.height]]));
   const urls = [...dbPhotos.map((x) => x.url), ...dbProjects.flatMap((p) => [p.hero_url, ...(p.gallery || [])]), ...dbPosts.map((p) => p.hero_url)].filter(Boolean);
   const names = Object.fromEntries(dbPhotos.filter((x) => x.file).map((x) => [x.url, x.file]));

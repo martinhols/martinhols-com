@@ -14,18 +14,21 @@ const LOGOS = [
   ['logo-gall-and-gall.png', 'Gall & Gall', 'width:188px;height:64px'],
   ['logo-formula-1.png', 'Formula 1', 'width:147px;height:64px'],
 ];
+// Maximaal aantal foto's dat je per landingspagina zelf kiest (zelfde getal staat in de admin).
+export const LANDING_MAX = 40;
 const TYPES = [['fest', 'Festivals', 'festivals'], ['corp', 'Corporate', 'corporate'], ['sport', 'Sport', 'sport'], ['music', 'Shows / Music', 'shows-music']];
 
 export function landing(c) {
   const t = tr(c.lang), L = t.lp, H = (h) => lk(c.lang, h);
   const url = SITE.url + c.path;
   const formType = c.formType !== undefined ? c.formType : c.catName;
-  // Met `galleryPhotoIds` bepaal je zelf welke foto's op de pagina staan (en in welke volgorde); anders de categorie-selectie.
+  // Eigen fotokeuze per pagina (admin, tabblad "Landing pages", kolom seo_pages.gallery_ids): maximaal LANDING_MAX foto's, in die volgorde.
+  // Daarnaast kan een pagina in de code een vaste lijst `galleryPhotoIds` hebben. Zonder keuze: de categorie-selectie (galleryMax, standaard 12).
   const ov = (dbSeo || []).find((x) => x.path === c.path), ids = ov && ov.gallery_ids && ov.gallery_ids.length ? ov.gallery_ids : (c.galleryPhotoIds || []);
-  const chosen = ids.length ? pickGallery(ids, c.cat) : [];
-  const list = chosen.length >= 4 ? chosen : catGallery(c.cat, c.galleryMax || 12);
-  // Hero-slider: bij voorkeur de vaste lijst `heroPhotoIds` (minstens 2 gevonden), anders de eerste 6 van de categorie.
-  const picked = photosById(c.heroPhotoIds);
+  const chosen = ids.length ? pickGallery(ids, c.cat).slice(0, LANDING_MAX) : [];
+  const list = chosen.length ? chosen : catGallery(c.cat, c.galleryMax || 12);
+  // Hero-slider: met een eigen keuze de eerste 6 daarvan; anders de vaste lijst `heroPhotoIds` (minstens 2 gevonden), anders de eerste 6 van de categorie.
+  const picked = chosen.length ? photosById(chosen.slice(0, 6).map((p) => p.slug)) : photosById(c.heroPhotoIds);
   const slides = (picked.length >= 2 ? picked : list.length >= 2 ? list.slice(0, 6) : [{ file: c.hero.file, alt: c.hero.alt, pos: c.hero.pos || '50% 50%', name: c.catName }]).map((p) => ({ file: p.file, alt: (c.lang === 'nl' && (p.altNl || p.alt_nl)) || p.alt, pos: p.pos, name: t.generic[p.name] || p.name }));
   // Geen projecten in deze categorie? Toon dan de laatste projecten in het algemeen.
   const latest = () => { const LP = [...PROJECTS].sort((a, b) => String((b.db && (b.db.event_date || b.db.created_at)) || '').localeCompare(String((a.db && (a.db.event_date || a.db.created_at)) || ''))).slice(0, 3); return LP.length ? `
@@ -34,7 +37,7 @@ export function landing(c) {
     <div class="pgrid">${LP.map((p) => `<a class="pc" href="${H(p.href)}">${img(p.file, (c.lang === 'nl' && p.altNl) || p.alt, { style: `object-position:${p.pos}` })}<p class="t-eyebrow acc k">${t.cats[p.cat] || CATS[p.cat]}</p><p class="tt">${esc(p.title)}</p></a>`).join('')}</div>
   </section>` : ''; };
   return {
-    path: c.path, landing: true, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
+    path: c.path, landing: true, landingCat: c.cat, title: c.title, description: c.description, ogImage: c.hero.file, lang: c.lang || 'en',
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': `${SITE.url}/#business`, name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email, areaServed: c.areaServed, priceRange: c.priceRange },
       { '@context': 'https://schema.org', '@type': 'Service', name: c.serviceName, serviceType: c.serviceType, provider: { '@id': `${SITE.url}/#business` }, areaServed: c.areaServed, url, ...((c.prices || []).length ? { offers: c.prices.map(([n, p]) => ({ '@type': 'Offer', name: `${c.serviceType}, ${n}`, price: String(p.replace(/[^\d]/g, '')), priceCurrency: 'EUR' })) } : {}) },

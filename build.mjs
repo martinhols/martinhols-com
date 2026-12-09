@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { layout } from './src/layout.mjs';
 import { SITE } from './src/site.mjs';
 import { audit } from './src/audit.mjs';
-import { prepareData, dbSeo } from './src/data.mjs';
+import { prepareData, dbSeo, localMap } from './src/data.mjs';
 import { toNl, toEn, langOf } from './src/i18n.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +25,8 @@ fs.rmSync(path.join(dist, 'img/sizes.json'), { force: true });
 if (fs.existsSync(path.join(root, 'public'))) fs.cpSync(path.join(root, 'public'), dist, { recursive: true });
 
 await prepareData(dist);
+// Voor de admin: kleine versie per foto op de site zelf (CDN), zodat de admin geen foto's uit Supabase hoeft te laden.
+fs.writeFileSync(path.join(dist, 'admin-thumbs.json'), JSON.stringify(Object.fromEntries(Object.entries(localMap).map(([u, m]) => [u, m.thumb]))));
 
 // pagina's: elke src/pages/*.mjs exporteert `page` of `pages` (vaak één per taal)
 const pages = [];
@@ -62,7 +64,8 @@ for (const f of fs.readdirSync(path.join(root, 'src/pages')).filter((x) => x.end
   if (lost.length) console.log(`[taal] zonder tegenhanger: ${lost.map((p) => p.path).join(', ')}`);
 }
 
-for (const s of seoList) { const pg = pages.find((x) => x.path === s.path); s.landing = !!pg.landing; s.pair = pg.alternates ? pg.switchHref : null; }
+// Voor de admin (tabblad Landing pages): welke pagina's landingspagina's zijn, hun taalpaar en categorie.
+for (const s of seoList) { const pg = pages.find((x) => x.path === s.path); s.landing = !!pg.landing; s.pair = pg.switchHref || null; if (pg.landing) s.cat = pg.landingCat; }
 
 for (const p of pages) {
   const out = p.path === '/404' ? '404.html' : p.path === '/' ? 'index.html' : p.path.replace(/^\//, '') + '/index.html';
@@ -87,7 +90,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'),
   pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITE.url}${p.path === '/' ? '/' : p.path}</loc><lastmod>${today}</lastmod>${(p.alternates || []).map(([hl, ap]) => `<xhtml:link rel="alternate" hreflang="${hl}" href="${SITE.url}${ap}"/>`).join('')}</url>`).join('\n') + `\n</urlset>\n`);
 const bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Web', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot'];
 fs.writeFileSync(path.join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /seo-audit.json\nDisallow: /seo-pages.json\n\n` + bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') + `\nSitemap: ${SITE.url}/sitemap.xml\n`);
+  `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /seo-audit.json\nDisallow: /seo-pages.json\nDisallow: /admin-thumbs.json\n\n` + bots.map((b) => `User-agent: ${b}\nAllow: /\n`).join('\n') + `\nSitemap: ${SITE.url}/sitemap.xml\n`);
 
 // llms.txt: korte gids voor AI-systemen. Pagina's komen automatisch uit de build, dus nieuwe pagina's staan er vanzelf in.
 const live = pages.filter((p) => !p.noindex && p.path !== '/404' && p.path !== '/admin');
